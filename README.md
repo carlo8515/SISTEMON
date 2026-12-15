@@ -16,9 +16,10 @@ El código vive en esta carpeta (ábrela en VS Code) y en GitHub. Cada vez que s
 - Las cuentas se guardan **solo en el navegador de cada persona** (GitHub Pages no tiene servidor). Para cuentas compartidas entre dispositivos hace falta un servicio como Firebase o Supabase.
 
 ## Estructura
-- `index.html` – página principal
-- `css/estilos.css`, `css/auth.css` – estilos
-- `js/app.js` – lógica de la portada
+- `index.html` – pantalla principal (protegida: sin sesión manda al login)
+- `css/auth.css` – estilos de todas las páginas
+- `js/app.js` – lógica de la pantalla principal
+- `js/efectos.js` – animaciones (partículas, luz, ondas)
 - `scripts/pruebas.mjs` – pruebas automáticas (vectores oficiales RFC 4226/6238)
 - `scripts/servidor.mjs` – servidor local (`npm run dev`)
 - `scripts/revisar.mjs` – revisión que se hace antes de publicar

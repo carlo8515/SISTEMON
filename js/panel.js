@@ -1,15 +1,15 @@
 import * as auth from "./auth.js";
 import {
   conCarga, conectarOjos, conectarMedidor, conectarOtp, mostrarAviso, ocultarAviso, formatearTiempo,
-  formatearFecha, descargarTexto, copiar, textoCodigos, pintarCodigos,
+  formatearFecha, descargarTexto, copiar, textoCodigos, pintarCodigos, vigilarSesion as vigilarSesionComun,
 } from "./ui.js";
 import { particulas, focoDeLuz, ondas, contar } from "./efectos.js";
 
 const id = (x) => document.getElementById(x);
-const irAlLogin = (motivo) => location.replace(`login.html?motivo=${motivo}`);
+const irAlLogin = (motivo) => location.replace(`login.html${motivo ? `?motivo=${motivo}` : ""}`);
 
 // Página protegida: sin sesión válida no se muestra nada.
-if (!auth.sesionActual()) irAlLogin("expirada");
+if (!auth.sesionActual()) irAlLogin();
 else iniciar();
 
 function iniciar() {
@@ -134,33 +134,14 @@ function pintarActividad(historial) {
 
 // ---------- Sesión: cuenta atrás, inactividad y otras pestañas ----------
 function vigilarSesion() {
-  let ultimaRenovacion = 0;
-  const actividad = () => {
-    if (Date.now() - ultimaRenovacion > 15000) {
-      ultimaRenovacion = Date.now();
-      if (!auth.renovarActividad()) irAlLogin("expirada");
-    }
-  };
-  ["pointerdown", "keydown", "scroll", "touchstart"].forEach((ev) =>
-    addEventListener(ev, actividad, { passive: true })
-  );
-
-  const tic = () => {
-    const s = auth.sesionActual();
-    if (!s) return irAlLogin("expirada");
-    const resta = auth.limiteSesion(s) - Date.now();
+  vigilarSesionComun(auth, (s, resta) => {
     const total = s.recordar ? auth.RECORDAR_MS : auth.INACTIVIDAD_MS;
     id("sesion-resta").textContent = formatearTiempo(resta);
     id("reloj-mini").textContent = `⏱ ${formatearTiempo(resta)}`;
     id("sesion-barra").style.width = `${Math.max(0, Math.min(100, (resta / total) * 100))}%`;
     if (!s.recordar && resta < 60000) id("reloj-mini").style.color = "var(--alerta)";
     else id("reloj-mini").style.color = "";
-  };
-  tic();
-  setInterval(tic, 1000);
-
-  // Si se cierra sesión en otra pestaña, esta también sale.
-  addEventListener("storage", () => { if (!auth.sesionActual()) irAlLogin("salida"); });
+  }, irAlLogin);
 }
 
 id("salir").addEventListener("click", () => {

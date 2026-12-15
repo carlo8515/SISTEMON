@@ -25,11 +25,11 @@ setInterval(() => {
 function accesoConcedido() {
   let nombre = "";
   try { nombre = auth.datosUsuario().nombre.split(" ")[0]; } catch {}
-  id("exito-texto").textContent = nombre ? `Bienvenido, ${nombre}. Preparando tu panel…` : "Preparando tu panel…";
+  id("exito-texto").textContent = nombre ? `Bienvenido, ${nombre}. Entrando a SISTEMON…` : "Entrando a SISTEMON…";
   id("exito").hidden = false;
   const espera = movimientoReducido ? 300 : 1700;
   setTimeout(() => document.querySelector(".auth-contenedor").classList.add("saliendo"), espera - 400);
-  setTimeout(() => location.replace("panel.html"), espera);
+  setTimeout(() => location.replace("index.html"), espera);
 }
 const aviso = id("aviso");
 const VISTAS = ["entrar", "registro", "codigos", "2fa", "recuperar"];
@@ -38,7 +38,7 @@ let codigosNuevos = [];
 let emailNuevo = "";
 
 // Si ya hay sesión, directo al panel.
-if (auth.sesionActual()) location.replace("panel.html");
+if (auth.sesionActual()) location.replace("index.html");
 
 function mostrarVista(nombre, { mantenerAviso = false } = {}) {
   for (const v of VISTAS) id(`vista-${v}`).hidden = v !== nombre;

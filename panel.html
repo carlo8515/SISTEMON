@@ -11,6 +11,10 @@
   <canvas class="fondo-particulas" id="particulas" aria-hidden="true"></canvas>
   <header class="barra-superior">
     <a class="marca" href="index.html"><span class="marca-logo" aria-hidden="true">S</span> SISTEMON</a>
+    <nav class="navegacion" aria-label="Principal">
+      <a href="index.html">Inicio</a>
+      <a href="panel.html" aria-current="page">Mi cuenta</a>
+    </nav>
     <div class="usuario-mini">
       <span class="reloj" id="reloj-mini" title="Tiempo hasta que caduque la sesión"></span>
       <span class="avatar" id="avatar" aria-hidden="true"></span>
@@ -62,7 +66,7 @@
       </section>
 
       <!-- Seguridad -->
-      <section class="tarjeta ancha">
+      <section class="tarjeta ancha" id="seguridad">
         <h2>🔐 Seguridad</h2>
 
         <div class="bloque" style="border-top:0;margin-top:.5rem;padding-top:0">
@@ -147,7 +151,7 @@
       </section>
 
       <!-- Actividad -->
-      <section class="tarjeta ancha">
+      <section class="tarjeta ancha" id="actividad">
         <h2>📋 Actividad reciente</h2>
         <div class="tabla-envoltura">
           <table>
