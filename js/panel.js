@@ -3,6 +3,7 @@ import {
   conCarga, conectarOjos, conectarMedidor, conectarOtp, mostrarAviso, ocultarAviso, formatearTiempo,
   formatearFecha, descargarTexto, copiar, textoCodigos, pintarCodigos,
 } from "./ui.js";
+import { particulas, focoDeLuz, ondas, contar } from "./efectos.js";
 
 const id = (x) => document.getElementById(x);
 const irAlLogin = (motivo) => location.replace(`login.html?motivo=${motivo}`);
@@ -13,6 +14,10 @@ else iniciar();
 
 function iniciar() {
   document.body.classList.remove("verificando");
+  particulas(document.getElementById("particulas"), { maximo: 70 });
+  focoDeLuz(document.querySelectorAll(".tarjeta"));
+  ondas();
+  document.querySelectorAll(".panel .tarjeta").forEach((t, i) => { t.style.animationDelay = `${i * 70}ms`; });
   conectarOjos();
   pintar();
   vigilarSesion();
@@ -99,7 +104,7 @@ function pintarPuntaje(d) {
   const anillo = id("anillo");
   anillo.style.setProperty("--p", total);
   anillo.style.setProperty("--color-anillo", total >= 85 ? "var(--ok)" : total >= 60 ? "var(--alerta)" : "var(--error)");
-  id("anillo-valor").textContent = total;
+  contar(id("anillo-valor"), total, 1000);
   id("consejos").replaceChildren(
     ...criterios.map(([ok, , texto]) => {
       const li = document.createElement("li");

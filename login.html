@@ -4,25 +4,58 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b1020">
   <title>Iniciar sesión · SISTEMON</title>
   <link rel="stylesheet" href="css/auth.css">
 </head>
-<body>
+<body class="pagina-login">
+  <!-- Iconos -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-correo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+    <symbol id="i-candado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.75" r="1.2"/></symbol>
+    <symbol id="i-usuario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-llave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/></symbol>
+    <symbol id="i-ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-ojo-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19C5.5 19 1.5 12 1.5 12a19 19 0 0 1 5.1-5.9M9.9 4.2A10 10 0 0 1 12 5c6.5 0 10.5 7 10.5 7a19 19 0 0 1-2.2 3.2M2 2l20 20"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-movil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-rayo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </svg>
+
+  <canvas class="fondo-particulas" id="particulas" aria-hidden="true"></canvas>
+
   <main class="auth-contenedor">
     <section class="auth-marca">
-      <span class="marca-logo" aria-hidden="true">S</span>
-      <h1>SISTEMON</h1>
-      <p>Accede a tu panel de forma segura. Tu contraseña nunca se guarda en texto: se cifra antes de almacenarse.</p>
+      <div class="marca-fila aparecer" style="--d:0">
+        <span class="logo-orbita"><span class="marca-logo" aria-hidden="true">S</span></span>
+        <span class="marca-nombre">SISTEMON</span>
+        <span class="estado-sistema"><span class="pulso"></span>Sistema operativo</span>
+      </div>
+
+      <h1 class="titular aparecer" style="--d:1">
+        Acceso<br><span class="degradado" id="escribiendo">seguro.</span><span class="cursor" aria-hidden="true"></span>
+      </h1>
+      <p class="aparecer" style="--d:2">Una plataforma con seguridad de nivel profesional: cifrado fuerte, verificación en dos pasos y protección contra ataques en cada inicio de sesión.</p>
+
       <ul class="ventajas">
-        <li><span class="icono" aria-hidden="true">🔐</span><div><strong>Contraseñas cifradas</strong>PBKDF2-SHA256 con 210.000 iteraciones y sal única.</div></li>
-        <li><span class="icono" aria-hidden="true">📱</span><div><strong>Verificación en dos pasos</strong>Compatible con Google Authenticator, Microsoft Authenticator y Authy.</div></li>
-        <li><span class="icono" aria-hidden="true">🛡️</span><div><strong>Bloqueo anti-ataques</strong>Tras 5 intentos fallidos la cuenta se bloquea temporalmente.</div></li>
-        <li><span class="icono" aria-hidden="true">⏱️</span><div><strong>Sesiones que caducan</strong>Cierre automático por inactividad y control de sesiones.</div></li>
+        <li class="aparecer" style="--d:3"><span class="icono"><svg><use href="#i-candado"/></svg></span><div><strong>Cifrado PBKDF2-SHA256</strong>210.000 iteraciones y sal única por cuenta.</div></li>
+        <li class="aparecer" style="--d:4"><span class="icono"><svg><use href="#i-movil"/></svg></span><div><strong>Verificación en dos pasos</strong>Google Authenticator, Microsoft Authenticator y Authy.</div></li>
+        <li class="aparecer" style="--d:5"><span class="icono"><svg><use href="#i-escudo"/></svg></span><div><strong>Protección anti fuerza bruta</strong>Bloqueo progresivo tras 5 intentos fallidos.</div></li>
+        <li class="aparecer" style="--d:6"><span class="icono"><svg><use href="#i-reloj"/></svg></span><div><strong>Sesiones inteligentes</strong>Caducan por inactividad y se sincronizan entre pestañas.</div></li>
       </ul>
+
+      <div class="cifras aparecer" style="--d:7">
+        <div><strong data-contar="210">0</strong><span>mil iteraciones</span></div>
+        <div><strong data-contar="256">0</strong><span>bits de hash</span></div>
+        <div><strong data-contar="30">0</strong><span>seg. por código</span></div>
+      </div>
     </section>
 
-    <section class="tarjeta auth-tarjeta">
-      <div class="pestanas" role="tablist" id="pestanas">
+    <section class="tarjeta auth-tarjeta" id="tarjeta">
+      <div class="pestanas" role="tablist" id="pestanas" data-activa="entrar">
+        <span class="indicador" aria-hidden="true"></span>
         <button type="button" role="tab" id="tab-entrar" aria-selected="true" aria-controls="vista-entrar">Entrar</button>
         <button type="button" role="tab" id="tab-registro" aria-selected="false" aria-controls="vista-registro">Crear cuenta</button>
       </div>
@@ -32,54 +65,59 @@
       <!-- Entrar -->
       <form id="vista-entrar" class="vista" novalidate>
         <h2>Bienvenido de nuevo</h2>
-        <p class="sub">Introduce tus datos para continuar.</p>
+        <p class="sub">Introduce tus credenciales para continuar.</p>
         <div class="campo">
-          <label for="entrar-email">Correo electrónico</label>
-          <input type="email" id="entrar-email" autocomplete="username" required>
+          <div class="control">
+            <svg class="icono-campo"><use href="#i-correo"/></svg>
+            <input type="email" id="entrar-email" autocomplete="username" placeholder=" " required>
+            <label for="entrar-email">Correo electrónico</label>
+          </div>
           <p class="error-campo" id="entrar-email-error"></p>
         </div>
         <div class="campo">
-          <label for="entrar-password">Contraseña</label>
           <div class="control">
-            <input type="password" id="entrar-password" autocomplete="current-password" required>
-            <button type="button" class="ojo" data-ojo="entrar-password" aria-pressed="false" aria-label="Mostrar contraseña">
-              <svg class="abierto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="cerrado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5.1-5.9M9.9 4.2A10 10 0 0 1 12 4c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2M1 1l22 22"/></svg>
-            </button>
+            <svg class="icono-campo"><use href="#i-candado"/></svg>
+            <input type="password" id="entrar-password" autocomplete="current-password" placeholder=" " required>
+            <label for="entrar-password">Contraseña</label>
+            <button type="button" class="ojo" data-ojo="entrar-password" aria-pressed="false" aria-label="Mostrar contraseña"><svg class="abierto"><use href="#i-ojo"/></svg><svg class="cerrado"><use href="#i-ojo-no"/></svg></button>
           </div>
           <p class="mayus" id="entrar-mayus" hidden>⚠ Bloq Mayús está activado</p>
           <p class="error-campo" id="entrar-password-error"></p>
         </div>
         <div class="fila">
-          <label class="casilla"><input type="checkbox" id="entrar-recordar"> Recordarme 7 días</label>
+          <label class="interruptor"><input type="checkbox" id="entrar-recordar"><span class="riel"></span> Recordarme 7 días</label>
           <button type="button" class="enlace" data-ir="recuperar">¿Olvidaste tu contraseña?</button>
         </div>
-        <button type="submit" class="boton boton-primario boton-bloque" id="entrar-boton">Iniciar sesión</button>
-        <p class="nota">Las cuentas se guardan solo en este navegador.</p>
+        <button type="submit" class="boton boton-primario boton-bloque" id="entrar-boton"><span>Iniciar sesión</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
+        <p class="nota"><svg><use href="#i-escudo"/></svg> Conexión cifrada · Las cuentas se guardan en este navegador</p>
       </form>
 
       <!-- Registro -->
       <form id="vista-registro" class="vista" novalidate hidden>
         <h2>Crea tu cuenta</h2>
-        <p class="sub">Solo te llevará un minuto.</p>
+        <p class="sub">Empieza en menos de un minuto.</p>
         <div class="campo">
-          <label for="registro-nombre">Nombre</label>
-          <input type="text" id="registro-nombre" autocomplete="name" maxlength="60" required>
+          <div class="control">
+            <svg class="icono-campo"><use href="#i-usuario"/></svg>
+            <input type="text" id="registro-nombre" autocomplete="name" maxlength="60" placeholder=" " required>
+            <label for="registro-nombre">Nombre completo</label>
+          </div>
           <p class="error-campo" id="registro-nombre-error"></p>
         </div>
         <div class="campo">
-          <label for="registro-email">Correo electrónico</label>
-          <input type="email" id="registro-email" autocomplete="email" required>
+          <div class="control">
+            <svg class="icono-campo"><use href="#i-correo"/></svg>
+            <input type="email" id="registro-email" autocomplete="email" placeholder=" " required>
+            <label for="registro-email">Correo electrónico</label>
+          </div>
           <p class="error-campo" id="registro-email-error"></p>
         </div>
         <div class="campo">
-          <label for="registro-password">Contraseña</label>
           <div class="control">
-            <input type="password" id="registro-password" autocomplete="new-password" required>
-            <button type="button" class="ojo" data-ojo="registro-password" aria-pressed="false" aria-label="Mostrar contraseña">
-              <svg class="abierto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="cerrado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5.1-5.9M9.9 4.2A10 10 0 0 1 12 4c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2M1 1l22 22"/></svg>
-            </button>
+            <svg class="icono-campo"><use href="#i-candado"/></svg>
+            <input type="password" id="registro-password" autocomplete="new-password" placeholder=" " required>
+            <label for="registro-password">Contraseña</label>
+            <button type="button" class="ojo" data-ojo="registro-password" aria-pressed="false" aria-label="Mostrar contraseña"><svg class="abierto"><use href="#i-ojo"/></svg><svg class="cerrado"><use href="#i-ojo-no"/></svg></button>
           </div>
           <p class="mayus" id="registro-mayus" hidden>⚠ Bloq Mayús está activado</p>
           <div class="medidor" id="registro-medidor">
@@ -92,15 +130,19 @@
           <p class="error-campo" id="registro-password-error"></p>
         </div>
         <div class="campo">
-          <label for="registro-confirmar">Repite la contraseña</label>
-          <input type="password" id="registro-confirmar" autocomplete="new-password" required>
+          <div class="control">
+            <svg class="icono-campo"><use href="#i-escudo"/></svg>
+            <input type="password" id="registro-confirmar" autocomplete="new-password" placeholder=" " required>
+            <label for="registro-confirmar">Repite la contraseña</label>
+          </div>
           <p class="error-campo" id="registro-confirmar-error"></p>
         </div>
-        <button type="submit" class="boton boton-primario boton-bloque" id="registro-boton">Crear cuenta</button>
+        <button type="submit" class="boton boton-primario boton-bloque" id="registro-boton"><span>Crear cuenta</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
       </form>
 
       <!-- Códigos de recuperación tras registrarse -->
       <div id="vista-codigos" class="vista" hidden>
+        <div class="icono-grande"><svg><use href="#i-llave"/></svg></div>
         <h2>Guarda tus códigos de recuperación</h2>
         <p class="sub">Si olvidas tu contraseña o pierdes el teléfono, podrás entrar con uno de estos códigos. Cada uno sirve <strong>una sola vez</strong> y no volverán a mostrarse.</p>
         <ul class="codigos" id="codigos-lista"></ul>
@@ -108,12 +150,13 @@
           <button type="button" class="boton boton-chico" id="codigos-copiar">Copiar</button>
           <button type="button" class="boton boton-chico" id="codigos-descargar">Descargar .txt</button>
         </div>
-        <label class="casilla" style="margin: 1.25rem 0"><input type="checkbox" id="codigos-guardados"> Los he guardado en un lugar seguro</label>
-        <button type="button" class="boton boton-primario boton-bloque" id="codigos-continuar" disabled>Continuar</button>
+        <label class="interruptor" style="margin: 1.25rem 0"><input type="checkbox" id="codigos-guardados"><span class="riel"></span> Los he guardado en un lugar seguro</label>
+        <button type="button" class="boton boton-primario boton-bloque" id="codigos-continuar" disabled><span>Continuar</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
       </div>
 
       <!-- Verificación en dos pasos -->
       <form id="vista-2fa" class="vista" novalidate hidden>
+        <div class="icono-grande pulsando"><svg><use href="#i-movil"/></svg></div>
         <h2>Verificación en dos pasos</h2>
         <p class="sub" id="2fa-texto">Escribe el código de 6 dígitos de tu app de autenticación.</p>
         <div id="2fa-otp">
@@ -125,12 +168,16 @@
             <input inputmode="numeric" maxlength="1" aria-label="Dígito 5">
             <input inputmode="numeric" maxlength="1" aria-label="Dígito 6">
           </div>
+          <div class="temporizador-otp" aria-hidden="true"><span id="otp-barra"></span></div>
         </div>
         <div class="campo" id="2fa-recuperacion" hidden>
-          <label for="2fa-codigo">Código de recuperación</label>
-          <input type="text" id="2fa-codigo" autocomplete="off" placeholder="XXXXX-XXXXX" spellcheck="false">
+          <div class="control">
+            <svg class="icono-campo"><use href="#i-llave"/></svg>
+            <input type="text" id="2fa-codigo" autocomplete="off" placeholder=" " spellcheck="false">
+            <label for="2fa-codigo">Código de recuperación</label>
+          </div>
         </div>
-        <button type="submit" class="boton boton-primario boton-bloque" id="2fa-boton">Verificar</button>
+        <button type="submit" class="boton boton-primario boton-bloque" id="2fa-boton"><span>Verificar</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
         <div class="separador">o</div>
         <p class="volver"><button type="button" class="enlace" id="2fa-alternar">Usar un código de recuperación</button></p>
         <p class="volver"><button type="button" class="enlace" data-ir="entrar">← Volver</button></p>
@@ -138,26 +185,31 @@
 
       <!-- Recuperar contraseña -->
       <form id="vista-recuperar" class="vista" novalidate hidden>
+        <div class="icono-grande"><svg><use href="#i-llave"/></svg></div>
         <h2>Restablecer contraseña</h2>
         <p class="sub">Usa uno de los códigos de recuperación que guardaste al crear la cuenta.</p>
         <div class="campo">
-          <label for="recuperar-email">Correo electrónico</label>
-          <input type="email" id="recuperar-email" autocomplete="username" required>
+          <div class="control">
+            <svg class="icono-campo"><use href="#i-correo"/></svg>
+            <input type="email" id="recuperar-email" autocomplete="username" placeholder=" " required>
+            <label for="recuperar-email">Correo electrónico</label>
+          </div>
           <p class="error-campo" id="recuperar-email-error"></p>
         </div>
         <div class="campo">
-          <label for="recuperar-codigo">Código de recuperación</label>
-          <input type="text" id="recuperar-codigo" autocomplete="off" placeholder="XXXXX-XXXXX" spellcheck="false" required>
+          <div class="control">
+            <svg class="icono-campo"><use href="#i-llave"/></svg>
+            <input type="text" id="recuperar-codigo" autocomplete="off" placeholder=" " spellcheck="false" required>
+            <label for="recuperar-codigo">Código (XXXXX-XXXXX)</label>
+          </div>
           <p class="error-campo" id="recuperar-codigo-error"></p>
         </div>
         <div class="campo">
-          <label for="recuperar-password">Nueva contraseña</label>
           <div class="control">
-            <input type="password" id="recuperar-password" autocomplete="new-password" required>
-            <button type="button" class="ojo" data-ojo="recuperar-password" aria-pressed="false" aria-label="Mostrar contraseña">
-              <svg class="abierto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="cerrado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5.1-5.9M9.9 4.2A10 10 0 0 1 12 4c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2M1 1l22 22"/></svg>
-            </button>
+            <svg class="icono-campo"><use href="#i-candado"/></svg>
+            <input type="password" id="recuperar-password" autocomplete="new-password" placeholder=" " required>
+            <label for="recuperar-password">Nueva contraseña</label>
+            <button type="button" class="ojo" data-ojo="recuperar-password" aria-pressed="false" aria-label="Mostrar contraseña"><svg class="abierto"><use href="#i-ojo"/></svg><svg class="cerrado"><use href="#i-ojo-no"/></svg></button>
           </div>
           <div class="medidor" id="recuperar-medidor">
             <div class="medidor-barra"></div>
@@ -168,11 +220,22 @@
           </div>
           <p class="error-campo" id="recuperar-password-error"></p>
         </div>
-        <button type="submit" class="boton boton-primario boton-bloque" id="recuperar-boton">Cambiar contraseña</button>
+        <button type="submit" class="boton boton-primario boton-bloque" id="recuperar-boton"><span>Cambiar contraseña</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
         <p class="volver"><button type="button" class="enlace" data-ir="entrar">← Volver a iniciar sesión</button></p>
       </form>
 
-      <p class="volver"><a href="index.html">Ir a la página principal</a></p>
+      <p class="volver pie-tarjeta"><a href="index.html">Ir a la página principal</a></p>
+
+      <!-- Acceso concedido -->
+      <div class="exito" id="exito" hidden>
+        <svg class="check" viewBox="0 0 52 52" aria-hidden="true">
+          <circle class="check-circulo" cx="26" cy="26" r="24"/>
+          <path class="check-marca" d="m15 27 7.5 7.5L38 19"/>
+        </svg>
+        <h2>Acceso concedido</h2>
+        <p id="exito-texto">Preparando tu panel…</p>
+        <div class="carga-linea"><span></span></div>
+      </div>
     </section>
   </main>
   <script type="module" src="js/login.js"></script>

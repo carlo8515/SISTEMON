@@ -3,8 +3,34 @@ import {
   $$, mostrarAviso, ocultarAviso, conCarga, conectarOjos, conectarMayus, conectarMedidor,
   conectarOtp, formatearTiempo, descargarTexto, copiar, textoCodigos, pintarCodigos,
 } from "./ui.js";
+import { particulas, focoDeLuz, inclinar, ondas, maquinaDeEscribir, contar, movimientoReducido } from "./efectos.js";
+import { PASO_TOTP_MS } from "./cripto.js";
 
 const id = (x) => document.getElementById(x);
+
+// ---------- Efectos ----------
+particulas(id("particulas"));
+focoDeLuz([id("tarjeta")]);
+inclinar(id("tarjeta"), 3);
+ondas();
+maquinaDeEscribir(id("escribiendo"), ["seguro.", "inteligente.", "sin contraseñas débiles.", "protegido con 2FA.", "a tu medida."]);
+setTimeout(() => $$("[data-contar]").forEach((el) => contar(el, Number(el.dataset.contar), 1600)), 700);
+
+// Barra que muestra cuánto le queda al código de 6 dígitos actual.
+setInterval(() => {
+  const resta = PASO_TOTP_MS - (Date.now() % PASO_TOTP_MS);
+  id("otp-barra").style.width = `${(resta / PASO_TOTP_MS) * 100}%`;
+}, 1000);
+
+function accesoConcedido() {
+  let nombre = "";
+  try { nombre = auth.datosUsuario().nombre.split(" ")[0]; } catch {}
+  id("exito-texto").textContent = nombre ? `Bienvenido, ${nombre}. Preparando tu panel…` : "Preparando tu panel…";
+  id("exito").hidden = false;
+  const espera = movimientoReducido ? 300 : 1700;
+  setTimeout(() => document.querySelector(".auth-contenedor").classList.add("saliendo"), espera - 400);
+  setTimeout(() => location.replace("panel.html"), espera);
+}
 const aviso = id("aviso");
 const VISTAS = ["entrar", "registro", "codigos", "2fa", "recuperar"];
 let temporizadorBloqueo = null;
@@ -17,6 +43,7 @@ if (auth.sesionActual()) location.replace("panel.html");
 function mostrarVista(nombre, { mantenerAviso = false } = {}) {
   for (const v of VISTAS) id(`vista-${v}`).hidden = v !== nombre;
   id("pestanas").hidden = !["entrar", "registro"].includes(nombre);
+  if (["entrar", "registro"].includes(nombre)) id("pestanas").dataset.activa = nombre;
   id("tab-entrar").setAttribute("aria-selected", String(nombre === "entrar"));
   id("tab-registro").setAttribute("aria-selected", String(nombre === "registro"));
   if (!mantenerAviso) ocultarAviso(aviso);
@@ -93,7 +120,7 @@ id("vista-entrar").addEventListener("submit", async (e) => {
 
   const boton = id("entrar-boton");
   const r = await conCarga(boton, () => auth.iniciarSesion(email, password, id("entrar-recordar").checked));
-  if (r.estado === "ok") return location.replace("panel.html");
+  if (r.estado === "ok") return accesoConcedido();
   if (r.estado === "2fa") {
     id("entrar-password").value = "";
     return abrir2fa();
@@ -180,7 +207,7 @@ id("vista-2fa").addEventListener("submit", async (e) => {
   }
   const boton = id("2fa-boton");
   const r = await conCarga(boton, () => auth.verificar2fa(codigo));
-  if (r.estado === "ok") return location.replace("panel.html");
+  if (r.estado === "ok") return accesoConcedido();
   if (r.estado === "expirado") {
     mostrarVista("entrar");
     return mostrarAviso(aviso, "alerta", "La verificación tardó demasiado. Vuelve a iniciar sesión.");

@@ -93,7 +93,7 @@ a:hover { color: #fff; }
   backdrop-filter: blur(18px);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
 }
-.auth-tarjeta { width: 100%; max-width: 440px; justify-self: center; animation: entrar 0.5s ease both; }
+.auth-tarjeta { width: 100%; max-width: 440px; justify-self: center; animation: entrar 0.6s ease backwards; }
 @keyframes entrar { from { opacity: 0; transform: translateY(16px); } }
 
 .tarjeta h2 { margin: 0 0 0.3rem; font-size: 1.5rem; }
@@ -295,3 +295,184 @@ dialog p { color: var(--suave); margin: 0 0 1rem; font-size: 0.92rem; }
 
 body.verificando main, body.verificando header { visibility: hidden; }
 [hidden] { display: none !important; }
+
+/* =====================================================================
+   v2 · Acabado profesional y animaciones
+   ===================================================================== */
+@property --angulo { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+body::before, body::after { z-index: -2; }
+.fondo-particulas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* Entrada escalonada */
+.aparecer { opacity: 0; animation: subir 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; animation-delay: calc(var(--d, 0) * 90ms + 100ms); }
+@keyframes subir { from { opacity: 0; transform: translateY(18px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Marca */
+.marca-fila { display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; }
+.marca-nombre { font-weight: 800; letter-spacing: 0.14em; font-size: 1.05rem; }
+.logo-orbita { position: relative; display: inline-grid; place-items: center; width: 56px; height: 56px; }
+.logo-orbita::before {
+  content: ""; position: absolute; inset: 0; border-radius: 16px; padding: 2px;
+  background: conic-gradient(from var(--angulo), transparent 0 55%, #8fa6ff, #c49bff, transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: girarBorde 3.5s linear infinite;
+}
+.logo-orbita .marca-logo { width: 46px; height: 46px; animation: latido 3.5s ease-in-out infinite; }
+@keyframes latido { 50% { box-shadow: 0 8px 34px rgba(140, 120, 255, 0.75); } }
+.estado-sistema {
+  display: inline-flex; align-items: center; gap: 0.45rem; margin-left: auto; padding: 0.3rem 0.7rem; border-radius: 99px;
+  font-size: 0.75rem; color: #a7f3d0; background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.25);
+}
+.pulso { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); animation: pulsar 2s infinite; }
+@keyframes pulsar { 70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
+
+.titular { font-size: clamp(2.4rem, 5vw, 3.9rem) !important; line-height: 1.05; margin: 1.6rem 0 1rem !important; letter-spacing: -0.02em !important; font-weight: 800; }
+.degradado {
+  background: linear-gradient(90deg, #8fa6ff, #c49bff, #7dd3fc, #8fa6ff); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: fluir 6s linear infinite;
+}
+@keyframes fluir { to { background-position: 300% 0; } }
+.cursor { display: inline-block; width: 3px; height: 0.9em; margin-left: 4px; vertical-align: -0.08em; background: #c49bff; border-radius: 2px; animation: parpadeo 1s steps(1) infinite; }
+@keyframes parpadeo { 50% { opacity: 0; } }
+
+.ventajas .icono { width: 38px; height: 38px; border-radius: 11px; color: #b4c3ff; background: linear-gradient(135deg, rgba(108, 140, 255, 0.16), rgba(155, 108, 255, 0.12)); transition: transform 0.3s; }
+.ventajas .icono svg { width: 19px; height: 19px; }
+.ventajas li { padding: 0.55rem; margin: -0.55rem; border-radius: 12px; transition: background 0.3s; }
+.ventajas li:hover { background: rgba(255, 255, 255, 0.035); }
+.ventajas li:hover .icono { transform: translateY(-2px) rotate(-6deg); }
+
+.cifras { display: flex; gap: 2rem; margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid var(--borde); }
+.cifras strong { display: block; font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, #fff, #b4c3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cifras span { font-size: 0.78rem; color: var(--suave); }
+
+/* Tarjeta: borde de luz giratorio + foco que sigue al cursor */
+.auth-tarjeta { position: relative; transition: transform 0.25s ease-out; transform-style: preserve-3d; will-change: transform; }
+.auth-tarjeta::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--angulo), transparent 0 62%, rgba(143, 166, 255, 0.9), rgba(196, 155, 255, 0.9), transparent 92%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: girarBorde 6s linear infinite;
+}
+.tarjeta::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(130, 150, 255, 0.13), transparent 60%);
+}
+.tarjeta:hover::before { opacity: 1; }
+.tarjeta { position: relative; }
+.auth-tarjeta > * { position: relative; z-index: 1; }
+@keyframes girarBorde { to { --angulo: 360deg; } }
+
+/* Pestañas con indicador deslizante */
+.pestanas { position: relative; }
+.pestanas .indicador {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px); border-radius: 9px;
+  background: linear-gradient(135deg, rgba(108, 140, 255, 0.22), rgba(155, 108, 255, 0.22)); box-shadow: inset 0 0 0 1px rgba(160, 175, 255, 0.3);
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.pestanas[data-activa="registro"] .indicador { transform: translateX(calc(100% + 4px)); }
+.pestanas button { position: relative; z-index: 1; }
+.pestanas button[aria-selected="true"] { background: transparent; box-shadow: none; }
+
+/* Cambio de vista */
+.vista { animation: vistaEntra 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes vistaEntra { from { opacity: 0; transform: translateX(14px); filter: blur(3px); } }
+.vista .campo, .vista > h2, .vista > .sub, .vista > .boton, .vista > .fila { animation: subir 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.vista > h2 { animation-delay: 40ms; } .vista > .sub { animation-delay: 80ms; }
+.vista .campo:nth-of-type(1) { animation-delay: 120ms; } .vista .campo:nth-of-type(2) { animation-delay: 170ms; }
+.vista .campo:nth-of-type(3) { animation-delay: 220ms; } .vista .campo:nth-of-type(4) { animation-delay: 270ms; }
+.vista > .fila { animation-delay: 260ms; } .vista > .boton { animation-delay: 300ms; }
+
+/* Campos con icono y etiqueta flotante */
+.control .icono-campo { position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%); width: 19px; height: 19px; color: var(--suave); pointer-events: none; transition: color 0.25s, transform 0.25s; z-index: 1; }
+.control input { height: 3.5rem; padding: 1.35rem 3rem 0.45rem 2.9rem; }
+.control label {
+  position: absolute; left: 2.9rem; top: 50%; transform: translateY(-50%); margin: 0; pointer-events: none;
+  color: var(--suave); font-size: 0.95rem; font-weight: 500; transition: top 0.2s, font-size 0.2s, color 0.2s;
+}
+.control input:focus + label, .control input:not(:placeholder-shown) + label, .control input:-webkit-autofill + label {
+  top: 0.95rem; font-size: 0.72rem; color: #a9bbff; letter-spacing: 0.02em;
+}
+.control:focus-within .icono-campo { color: #a9bbff; transform: translateY(-50%) scale(1.08); }
+.control input:focus { background: rgba(10, 14, 30, 0.55); box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.22), 0 8px 30px rgba(108, 140, 255, 0.12); }
+.control input[aria-invalid="true"] { animation: sacudir 0.4s; }
+input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px #121831 inset !important; -webkit-text-fill-color: var(--texto) !important; caret-color: var(--texto); }
+.ojo { z-index: 2; }
+.ojo svg { width: 20px; height: 20px; }
+
+/* Interruptor */
+.interruptor { display: inline-flex; align-items: center; gap: 0.6rem; cursor: pointer; color: var(--suave); user-select: none; }
+.interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.riel { position: relative; width: 38px; height: 22px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); transition: background 0.3s; flex: none; }
+.riel::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); transition: transform 0.3s cubic-bezier(0.65, 0, 0.35, 1); }
+.interruptor input:checked + .riel { background: linear-gradient(135deg, var(--primario), var(--primario-2)); }
+.interruptor input:checked + .riel::after { transform: translateX(16px); }
+.interruptor input:focus-visible + .riel { box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.35); }
+
+/* Botones: brillo, flecha y onda */
+.boton { overflow: hidden; isolation: isolate; }
+.boton-primario { background-size: 200% 100%; background-image: linear-gradient(110deg, var(--primario), var(--primario-2), var(--primario)); transition: background-position 0.6s, transform 0.15s, box-shadow 0.3s, opacity 0.2s; }
+.boton-primario:hover:not(:disabled) { background-position: 100% 0; box-shadow: 0 14px 34px rgba(120, 120, 255, 0.5); filter: none; }
+.boton-primario::before {
+  content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent); transform: skewX(-20deg); transition: left 0.7s;
+}
+.boton-primario:hover:not(:disabled)::before { left: 130%; }
+.boton .flecha { width: 18px; height: 18px; transition: transform 0.3s; }
+.boton:hover:not(:disabled) .flecha { transform: translateX(4px); }
+.boton.cargando .flecha, .boton.cargando span { opacity: 0; }
+.onda { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.35); transform: scale(0); animation: onda 0.65s ease-out; pointer-events: none; z-index: -1; }
+@keyframes onda { to { transform: scale(1); opacity: 0; } }
+
+/* Iconos grandes de las vistas secundarias */
+.icono-grande { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 1rem; color: #c7d2fe; background: linear-gradient(135deg, rgba(108, 140, 255, 0.25), rgba(155, 108, 255, 0.2)); box-shadow: inset 0 0 0 1px rgba(160, 175, 255, 0.25); }
+.icono-grande svg { width: 28px; height: 28px; }
+.pulsando { animation: aro 2.2s infinite; }
+@keyframes aro { 0% { box-shadow: inset 0 0 0 1px rgba(160, 175, 255, 0.25), 0 0 0 0 rgba(140, 150, 255, 0.45); } 70%, 100% { box-shadow: inset 0 0 0 1px rgba(160, 175, 255, 0.25), 0 0 0 16px rgba(140, 150, 255, 0); } }
+
+.otp input { transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; }
+.otp input:focus { transform: translateY(-3px); box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.25), 0 10px 25px rgba(108, 140, 255, 0.2); }
+.otp input:not(:placeholder-shown), .otp input:valid:not([value=""]) { border-color: rgba(160, 175, 255, 0.5); }
+.temporizador-otp { height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin: -0.4rem auto 1.25rem; max-width: 300px; }
+.temporizador-otp span { display: block; height: 100%; background: linear-gradient(90deg, var(--primario), var(--primario-2)); transition: width 1s linear; }
+
+.nota { display: flex; align-items: center; justify-content: center; gap: 0.4rem; }
+.nota svg { width: 14px; height: 14px; color: var(--ok); }
+.codigos li { opacity: 0; animation: subir 0.4s forwards; }
+.codigos li:nth-child(1) { animation-delay: 0.05s } .codigos li:nth-child(2) { animation-delay: 0.1s } .codigos li:nth-child(3) { animation-delay: 0.15s } .codigos li:nth-child(4) { animation-delay: 0.2s }
+.codigos li:nth-child(5) { animation-delay: 0.25s } .codigos li:nth-child(6) { animation-delay: 0.3s } .codigos li:nth-child(7) { animation-delay: 0.35s } .codigos li:nth-child(8) { animation-delay: 0.4s }
+
+/* Acceso concedido */
+.exito {
+  position: absolute !important; inset: 0; z-index: 5 !important; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; border-radius: inherit; background: rgba(17, 22, 42, 0.96); backdrop-filter: blur(10px); animation: aparecerExito 0.4s ease both;
+}
+@keyframes aparecerExito { from { opacity: 0; transform: scale(0.98); } }
+.exito h2 { margin: 1.25rem 0 0.25rem; font-size: 1.6rem; }
+.exito p { color: var(--suave); margin: 0; }
+.check { width: 96px; height: 96px; }
+.check-circulo { fill: none; stroke: var(--ok); stroke-width: 2.5; stroke-dasharray: 151; stroke-dashoffset: 151; animation: trazar 0.7s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
+.check-marca { fill: none; stroke: var(--ok); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: trazar 0.4s 0.6s ease forwards; }
+.check { animation: rebote 0.5s 0.9s ease; filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.45)); }
+@keyframes trazar { to { stroke-dashoffset: 0; } }
+@keyframes rebote { 40% { transform: scale(1.12); } }
+.carga-linea { width: 160px; height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-top: 1.5rem; }
+.carga-linea span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ok), #7dd3fc); animation: llenar 1.4s 0.3s ease-in-out forwards; }
+@keyframes llenar { to { width: 100%; } }
+.saliendo { animation: salir 0.45s ease forwards; }
+@keyframes salir { to { opacity: 0; transform: scale(0.97); filter: blur(6px); } }
+
+@media (max-width: 860px) {
+  .cifras, .estado-sistema { display: none; }
+  .titular { font-size: 2.3rem !important; margin: 1rem 0 0.5rem !important; }
+  .auth-marca > p { display: none; }
+  .tarjeta { padding: 1.5rem; }
+}
+
+/* Panel v2 */
+.anillo { transition: --p 1s; }
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+.panel .tarjeta { animation: subir 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; transition: transform 0.3s, border-color 0.3s; }
+.panel .tarjeta:hover { border-color: rgba(160, 175, 255, 0.22); transform: translateY(-2px); }
+.panel .tarjeta > * { position: relative; }
+.avatar { box-shadow: 0 0 0 2px rgba(11, 16, 32, 1), 0 0 0 4px rgba(140, 150, 255, 0.5); }
