@@ -508,3 +508,52 @@ a.acceso:hover .icono-grande { transform: rotate(-6deg) scale(1.05); }
 .acceso .icono-grande { transition: transform 0.3s; }
 .acceso .progreso { margin: 0; }
 .texto-alerta { color: #fcd34d !important; }
+
+/* Correos */
+.correos-rejilla { grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; }
+@media (max-width: 900px) { .correos-rejilla { grid-template-columns: 1fr; } }
+.columna { display: grid; gap: 1.25rem; }
+.ayuda { color: var(--suave); font-size: 0.8rem; margin: 0.35rem 0 0; font-weight: 400; }
+.contador { display: flex; justify-content: space-between; }
+textarea {
+  width: 100%; padding: 0.8rem 0.9rem; font: inherit; color: var(--texto); resize: vertical; min-height: 200px; line-height: 1.55;
+  background: rgba(0, 0, 0, 0.25); border: 1px solid var(--borde); border-radius: 10px; transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea:focus { outline: none; border-color: var(--primario); box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.25); }
+.chips {
+  display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.4rem; min-height: 3rem; cursor: text;
+  background: rgba(0, 0, 0, 0.25); border: 1px solid var(--borde); border-radius: 10px; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.chips:focus-within { border-color: var(--primario); box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.25); }
+.chips input { flex: 1; min-width: 180px; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0.45rem !important; }
+.chips input[aria-invalid="true"] { color: #fca5a5; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.35rem 0.3rem 0.7rem; border-radius: 99px; font-size: 0.85rem;
+  background: linear-gradient(135deg, rgba(108, 140, 255, 0.25), rgba(155, 108, 255, 0.25)); border: 1px solid rgba(160, 175, 255, 0.35);
+  animation: subir 0.25s ease both;
+}
+.chip button { border: 0; background: rgba(255, 255, 255, 0.12); color: var(--texto); width: 20px; height: 20px; border-radius: 50%; cursor: pointer; line-height: 1; }
+.chip button:hover { background: rgba(248, 113, 113, 0.5); }
+.plantillas { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.plantilla {
+  font: inherit; font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 99px; cursor: pointer; color: var(--suave);
+  background: var(--superficie-2); border: 1px solid var(--borde); transition: all 0.2s;
+}
+.plantilla:hover { color: var(--texto); border-color: rgba(160, 175, 255, 0.4); }
+.plantilla.activa { color: #fff; background: linear-gradient(135deg, var(--primario), var(--primario-2)); border-color: transparent; }
+.enviar-con { margin-top: 0.4rem; }
+.contactos { display: grid; gap: 0.4rem; }
+.contacto {
+  display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.5rem; border-radius: 10px; cursor: pointer; text-align: left;
+  font: inherit; color: var(--texto); background: transparent; border: 1px solid transparent; transition: all 0.2s;
+}
+.contacto:hover { background: var(--superficie-2); border-color: var(--borde); }
+.contacto .avatar { width: 32px; height: 32px; font-size: 0.85rem; box-shadow: none; flex: none; }
+.contacto span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; }
+.contacto small { color: var(--suave); }
+.historial { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.6rem; }
+.historial li { padding: 0.75rem; border-radius: 10px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--borde); display: grid; gap: 0.2rem; }
+.historial strong { font-size: 0.95rem; }
+.historial span { color: var(--suave); font-size: 0.8rem; word-break: break-word; }
+.historial .enlace { justify-self: start; font-size: 0.85rem; }
+.destacado { border-color: rgba(160, 175, 255, 0.35); background: linear-gradient(135deg, rgba(108, 140, 255, 0.16), rgba(155, 108, 255, 0.1)), var(--superficie); }

@@ -351,6 +351,7 @@ export async function eliminarCuenta(password) {
   const { s, todos, u } = usuarioDeSesion();
   if (!(await passwordCorrecta(u, password))) throw new ErrorAuth("Contraseña incorrecta.");
   delete todos[s.email];
+  localStorage.removeItem(`sistemon.correos.${s.email}`);
   guardarUsuarios(todos);
   cerrarSesion(false);
 }

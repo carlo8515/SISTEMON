@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b1020">
+  <title>Correos · SISTEMON</title>
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="verificando">
+  <canvas class="fondo-particulas" id="particulas" aria-hidden="true"></canvas>
+
+  <header class="barra-superior">
+    <a class="marca" href="index.html"><span class="marca-logo" aria-hidden="true">S</span> SISTEMON</a>
+    <nav class="navegacion" aria-label="Principal">
+      <a href="index.html">Inicio</a>
+      <a href="correos.html" aria-current="page">Correos</a>
+      <a href="panel.html">Mi cuenta</a>
+    </nav>
+    <div class="usuario-mini">
+      <span class="reloj" id="reloj-mini" title="Tiempo hasta que caduque la sesión"></span>
+      <span class="avatar" id="avatar" aria-hidden="true"></span>
+      <button type="button" class="boton boton-chico" id="salir">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="panel">
+    <div class="panel-cabecera">
+      <h1>✉️ Enviar correo</h1>
+      <p>Escribe tu mensaje aquí y envíalo con tu propia cuenta de Gmail, Outlook o la app de correo de tu equipo.</p>
+    </div>
+
+    <div class="rejilla correos-rejilla">
+      <section class="tarjeta">
+        <h2>Nuevo mensaje</h2>
+        <form id="form-correo" novalidate>
+          <div id="aviso" class="aviso" role="alert" hidden></div>
+
+          <div class="campo">
+            <span class="etiqueta">Plantilla</span>
+            <div class="plantillas" id="plantillas"></div>
+          </div>
+
+          <div class="campo">
+            <label for="para-entrada">Para</label>
+            <div class="chips" id="para-chips">
+              <input type="email" id="para-entrada" placeholder="nombre@correo.com" autocomplete="email" list="lista-contactos">
+            </div>
+            <p class="ayuda">Pulsa Enter o coma para añadir varios destinatarios.</p>
+          </div>
+
+          <div class="campo">
+            <label for="cc-entrada">CC <span class="ayuda">(opcional)</span></label>
+            <div class="chips" id="cc-chips">
+              <input type="email" id="cc-entrada" placeholder="copia@correo.com" autocomplete="email" list="lista-contactos">
+            </div>
+          </div>
+          <datalist id="lista-contactos"></datalist>
+
+          <div class="campo">
+            <label for="asunto">Asunto</label>
+            <input type="text" id="asunto" maxlength="200" placeholder="¿De qué trata el mensaje?">
+          </div>
+
+          <div class="campo">
+            <label for="mensaje">Mensaje</label>
+            <textarea id="mensaje" rows="10" placeholder="Escribe tu mensaje…"></textarea>
+            <p class="ayuda contador"><span id="borrador-estado"></span><span id="contador">0 caracteres</span></p>
+          </div>
+
+          <span class="etiqueta">Enviar con</span>
+          <div class="acciones enviar-con">
+            <button type="button" class="boton boton-primario" data-enviar="gmail">Gmail</button>
+            <button type="button" class="boton boton-primario" data-enviar="outlook">Outlook</button>
+            <button type="button" class="boton" data-enviar="app">App de correo</button>
+          </div>
+          <div class="acciones" style="margin-top:.75rem">
+            <button type="button" class="boton boton-chico" id="copiar">Copiar mensaje</button>
+            <button type="button" class="boton boton-chico" id="limpiar">Limpiar</button>
+          </div>
+          <p class="ayuda" style="margin-top:1rem">Se abrirá tu correo con todo ya escrito: solo revisa y pulsa Enviar allí.</p>
+        </form>
+      </section>
+
+      <div class="columna">
+        <section class="tarjeta">
+          <h2>⭐ Contactos frecuentes</h2>
+          <p class="sub" id="contactos-vacio">Aparecerán aquí las personas a las que más escribes.</p>
+          <div class="contactos" id="contactos"></div>
+        </section>
+
+        <section class="tarjeta">
+          <h2>🕘 Enviados recientemente</h2>
+          <p class="sub" id="historial-vacio">Todavía no has enviado correos desde SISTEMON.</p>
+          <ul class="historial" id="historial"></ul>
+          <button type="button" class="boton boton-chico" id="borrar-historial" hidden>Borrar historial</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/correos.js"></script>
+</body>
+</html>

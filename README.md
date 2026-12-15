@@ -19,6 +19,7 @@ El código vive en esta carpeta (ábrela en VS Code) y en GitHub. Cada vez que s
 - `index.html` – pantalla principal (protegida: sin sesión manda al login)
 - `css/auth.css` – estilos de todas las páginas
 - `js/app.js` – lógica de la pantalla principal
+- `correos.html` + `js/correos.js` – redactar correos (plantillas, borrador, contactos, historial) y enviarlos con Gmail, Outlook o la app de correo
 - `js/efectos.js` – animaciones (partículas, luz, ondas)
 - `scripts/pruebas.mjs` – pruebas automáticas (vectores oficiales RFC 4226/6238)
 - `scripts/servidor.mjs` – servidor local (`npm run dev`)
