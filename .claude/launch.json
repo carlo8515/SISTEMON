@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sistemon",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/servidor.mjs"],
+      "port": 3000
+    }
+  ]
+}

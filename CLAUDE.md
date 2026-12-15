@@ -8,4 +8,9 @@ Web estática (HTML/CSS/JS) publicada en GitHub Pages.
 3. Cuando el usuario pida publicar ("súbelo", "actualiza la web"): `git add -A`, `git commit`, `git push` a `main`.
 4. GitHub Actions (`.github/workflows/publicar.yml`) vuelve a revisar y solo publica si pasa.
 
-Añadir nuevas comprobaciones en `scripts/revisar.mjs`.
+Añadir nuevas comprobaciones en `scripts/revisar.mjs` y pruebas en `scripts/pruebas.mjs`.
+
+## Login
+Todo es del lado del cliente (localStorage/sessionStorage): no hay servidor. Los JS son módulos ES,
+así que para probar hay que servirlos (`npm run dev`, puerto 3000), no abrir el HTML como archivo.
+Los ids que empiezan por número (`2fa-...`) se buscan con `getElementById`, no con `querySelector`.

@@ -8,9 +8,18 @@ El código vive en esta carpeta (ábrela en VS Code) y en GitHub. Cada vez que s
   - **Revisar código**: comprueba que no haya errores
   - **Publicar en la web (revisar + subir)**: revisa, guarda y sube a GitHub → la web se actualiza en 1–2 minutos
 
+## Login
+- `login.html` – entrar, crear cuenta, verificación en dos pasos y restablecer contraseña
+- `panel.html` – panel privado (sesión, seguridad, actividad, cambiar contraseña, eliminar cuenta)
+- `js/cripto.js` – cifrado de contraseñas (PBKDF2), códigos 2FA (TOTP) y fuerza de contraseña
+- `js/auth.js` – cuentas, bloqueo por intentos y sesiones
+- Las cuentas se guardan **solo en el navegador de cada persona** (GitHub Pages no tiene servidor). Para cuentas compartidas entre dispositivos hace falta un servicio como Firebase o Supabase.
+
 ## Estructura
 - `index.html` – página principal
-- `css/estilos.css` – estilos
-- `js/app.js` – lógica
+- `css/estilos.css`, `css/auth.css` – estilos
+- `js/app.js` – lógica de la portada
+- `scripts/pruebas.mjs` – pruebas automáticas (vectores oficiales RFC 4226/6238)
+- `scripts/servidor.mjs` – servidor local (`npm run dev`)
 - `scripts/revisar.mjs` – revisión que se hace antes de publicar
 - `.github/workflows/publicar.yml` – publicación automática en GitHub Pages

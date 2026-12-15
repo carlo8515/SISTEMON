@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Mi panel · SISTEMON</title>
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="verificando">
+  <header class="barra-superior">
+    <a class="marca" href="index.html"><span class="marca-logo" aria-hidden="true">S</span> SISTEMON</a>
+    <div class="usuario-mini">
+      <span class="reloj" id="reloj-mini" title="Tiempo hasta que caduque la sesión"></span>
+      <span class="avatar" id="avatar" aria-hidden="true"></span>
+      <button type="button" class="boton boton-chico" id="salir">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="panel">
+    <div class="panel-cabecera">
+      <h1 id="saludo">Hola</h1>
+      <p id="subtitulo"></p>
+    </div>
+
+    <div class="rejilla">
+      <!-- Cuenta -->
+      <section class="tarjeta">
+        <h2>👤 Tu cuenta</h2>
+        <dl class="datos">
+          <dt>Nombre</dt><dd id="dato-nombre"></dd>
+          <dt>Correo</dt><dd id="dato-email"></dd>
+          <dt>Creada</dt><dd id="dato-creada"></dd>
+          <dt>Acceso anterior</dt><dd id="dato-anterior"></dd>
+          <dt>Contraseña cambiada</dt><dd id="dato-password"></dd>
+        </dl>
+      </section>
+
+      <!-- Sesión -->
+      <section class="tarjeta">
+        <h2>⏱️ Sesión actual</h2>
+        <dl class="datos">
+          <dt>Tipo</dt><dd id="sesion-tipo"></dd>
+          <dt>Iniciada</dt><dd id="sesion-inicio"></dd>
+          <dt>Caduca en</dt><dd id="sesion-resta"></dd>
+        </dl>
+        <div class="progreso"><span id="sesion-barra"></span></div>
+        <p class="sub" id="sesion-nota" style="font-size:.85rem"></p>
+        <div class="acciones">
+          <button type="button" class="boton boton-chico" id="cerrar-todas">Cerrar todas las sesiones</button>
+        </div>
+      </section>
+
+      <!-- Nivel de seguridad -->
+      <section class="tarjeta">
+        <h2>🛡️ Nivel de seguridad</h2>
+        <div class="puntaje">
+          <div class="anillo" id="anillo"><span id="anillo-valor">0</span></div>
+          <ul class="consejos" id="consejos"></ul>
+        </div>
+      </section>
+
+      <!-- Seguridad -->
+      <section class="tarjeta ancha">
+        <h2>🔐 Seguridad</h2>
+
+        <div class="bloque" style="border-top:0;margin-top:.5rem;padding-top:0">
+          <h3>Verificación en dos pasos <span class="insignia" id="insignia-2fa"></span></h3>
+          <p>Además de la contraseña, se pedirá un código de 6 dígitos de tu teléfono al iniciar sesión.</p>
+          <div id="2fa-acciones" class="acciones" style="max-width:420px"></div>
+
+          <div id="2fa-config" hidden>
+            <ol class="pasos">
+              <li>Abre Google Authenticator, Microsoft Authenticator o Authy en tu teléfono.</li>
+              <li>Pulsa “Añadir cuenta” → “Introducir clave manualmente”.</li>
+              <li>Escribe esta clave (tipo: basada en tiempo):</li>
+            </ol>
+            <div class="clave-secreta" id="2fa-clave"></div>
+            <div class="acciones" style="max-width:420px">
+              <button type="button" class="boton boton-chico" id="2fa-copiar">Copiar clave</button>
+              <a class="boton boton-chico" id="2fa-enlace" href="#">Abrir en app del móvil</a>
+            </div>
+            <form id="2fa-form" novalidate style="max-width:420px">
+              <p style="margin-top:1rem">4. Escribe el código que muestra la app:</p>
+              <div class="otp" id="2fa-otp" style="justify-content:flex-start">
+                <input inputmode="numeric" maxlength="1" aria-label="Dígito 1"><input inputmode="numeric" maxlength="1" aria-label="Dígito 2"><input inputmode="numeric" maxlength="1" aria-label="Dígito 3"><input inputmode="numeric" maxlength="1" aria-label="Dígito 4"><input inputmode="numeric" maxlength="1" aria-label="Dígito 5"><input inputmode="numeric" maxlength="1" aria-label="Dígito 6">
+              </div>
+              <div id="2fa-aviso" class="aviso" role="alert" hidden></div>
+              <div class="acciones">
+                <button type="submit" class="boton boton-primario boton-chico" id="2fa-confirmar">Activar</button>
+                <button type="button" class="boton boton-chico" id="2fa-cancelar">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="bloque">
+          <h3>Códigos de recuperación <span class="insignia" id="insignia-codigos"></span></h3>
+          <p>Sirven para entrar si pierdes el teléfono o para restablecer la contraseña. Cada código funciona una sola vez.</p>
+          <div class="acciones" style="max-width:420px">
+            <button type="button" class="boton boton-chico" id="codigos-regenerar">Generar códigos nuevos</button>
+          </div>
+          <div id="codigos-nuevos" hidden style="max-width:520px">
+            <ul class="codigos" id="codigos-lista"></ul>
+            <div class="acciones">
+              <button type="button" class="boton boton-chico" id="codigos-copiar">Copiar</button>
+              <button type="button" class="boton boton-chico" id="codigos-descargar">Descargar .txt</button>
+              <button type="button" class="boton boton-chico" id="codigos-ocultar">Ya los guardé</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bloque">
+          <h3>Cambiar contraseña</h3>
+          <p>Al cambiarla se cerrarán las demás sesiones abiertas.</p>
+          <form id="form-password" novalidate style="max-width:420px">
+            <div id="password-aviso" class="aviso" role="alert" hidden></div>
+            <div class="campo">
+              <label for="password-actual">Contraseña actual</label>
+              <input type="password" id="password-actual" autocomplete="current-password">
+            </div>
+            <div class="campo">
+              <label for="password-nueva">Nueva contraseña</label>
+              <div class="control">
+                <input type="password" id="password-nueva" autocomplete="new-password">
+                <button type="button" class="ojo" data-ojo="password-nueva" aria-pressed="false" aria-label="Mostrar contraseña">
+                  <svg class="abierto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="cerrado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19c-7 0-11-7-11-7a19 19 0 0 1 5.1-5.9M9.9 4.2A10 10 0 0 1 12 4c7 0 11 7 11 7a19 19 0 0 1-2.2 3.2M1 1l22 22"/></svg>
+                </button>
+              </div>
+              <div class="medidor" id="password-medidor">
+                <div class="medidor-barra"></div>
+                <p class="medidor-texto"></p>
+                <ul class="requisitos">
+                  <li data-req="largo">10+ caracteres</li><li data-req="mayus">Mayúscula</li><li data-req="minus">Minúscula</li><li data-req="numero">Número</li><li data-req="simbolo">Símbolo</li>
+                </ul>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="password-confirmar">Repite la nueva contraseña</label>
+              <input type="password" id="password-confirmar" autocomplete="new-password">
+            </div>
+            <button type="submit" class="boton boton-primario boton-chico" id="password-boton">Guardar contraseña</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Actividad -->
+      <section class="tarjeta ancha">
+        <h2>📋 Actividad reciente</h2>
+        <div class="tabla-envoltura">
+          <table>
+            <thead><tr><th>Evento</th><th>Fecha</th><th>Dispositivo</th></tr></thead>
+            <tbody id="actividad"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Zona peligrosa -->
+      <section class="tarjeta ancha">
+        <h2>⚠️ Zona peligrosa</h2>
+        <p class="sub">Eliminar la cuenta borra todos sus datos de este navegador. No se puede deshacer.</p>
+        <button type="button" class="boton boton-peligro boton-chico" id="eliminar">Eliminar mi cuenta</button>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="dialogo">
+    <form method="dialog" id="dialogo-form" novalidate>
+      <h2 id="dialogo-titulo"></h2>
+      <p id="dialogo-texto"></p>
+      <div class="campo">
+        <label for="dialogo-password">Contraseña</label>
+        <input type="password" id="dialogo-password" autocomplete="current-password">
+      </div>
+      <div class="campo" id="dialogo-extra" hidden>
+        <label for="dialogo-confirmacion">Escribe <strong>ELIMINAR</strong> para confirmar</label>
+        <input type="text" id="dialogo-confirmacion" autocomplete="off">
+      </div>
+      <div id="dialogo-aviso" class="aviso" role="alert" hidden></div>
+      <div class="acciones">
+        <button type="button" class="boton boton-chico" id="dialogo-cancelar">Cancelar</button>
+        <button type="submit" class="boton boton-primario boton-chico" id="dialogo-aceptar">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/panel.js"></script>
+</body>
+</html>

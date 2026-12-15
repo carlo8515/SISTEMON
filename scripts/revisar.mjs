@@ -1,6 +1,7 @@
 // Revisión básica antes de publicar: si falla, la web NO se actualiza.
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { execFileSync } from "node:child_process";
 
 const errores = [];
 
@@ -29,13 +30,20 @@ for (const pagina of paginas) {
   }
 }
 
-// Los JS deben tener sintaxis válida.
+// Los JS deben tener sintaxis válida (se comprueban como módulos).
 for (const js of readdirSync("js").filter((f) => f.endsWith(".js"))) {
   try {
-    new Function(readFileSync(join("js", js), "utf8"));
+    execFileSync(process.execPath, ["--check", join("js", js)], { stdio: "pipe" });
   } catch (e) {
-    errores.push(`js/${js}: error de sintaxis: ${e.message}`);
+    errores.push(`js/${js}: error de sintaxis:\n${String(e.stderr).trim()}`);
   }
+}
+
+// Pruebas automáticas de la lógica de seguridad.
+try {
+  console.log(execFileSync(process.execPath, ["scripts/pruebas.mjs"], { encoding: "utf8" }).trim());
+} catch (e) {
+  errores.push(`Pruebas fallidas:\n${String(e.stdout || "").trim()}\n${String(e.stderr || "").trim()}`);
 }
 
 if (errores.length) {
