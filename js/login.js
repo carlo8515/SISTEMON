@@ -13,7 +13,7 @@ particulas(id("particulas"));
 focoDeLuz([id("tarjeta")]);
 inclinar(id("tarjeta"), 3);
 ondas();
-maquinaDeEscribir(id("escribiendo"), ["seguro.", "inteligente.", "sin contraseñas débiles.", "protegido con 2FA.", "a tu medida."]);
+maquinaDeEscribir(id("escribiendo"), ["para hacerlo todo fácil.", "para enviar correos.", "para organizar tus tareas.", "para ahorrarte tiempo.", "siempre a tu lado."]);
 setTimeout(() => $$("[data-contar]").forEach((el) => contar(el, Number(el.dataset.contar), 1600)), 700);
 
 // Barra que muestra cuánto le queda al código de 6 dígitos actual.
