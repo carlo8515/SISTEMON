@@ -1,0 +1,10 @@
+{
+  "name": "sistemon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "revisar": "node scripts/revisar.mjs",
+    "dev": "npx --yes serve . -l 3000"
+  }
+}

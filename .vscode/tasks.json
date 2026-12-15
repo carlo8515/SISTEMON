@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Revisar código",
+      "type": "shell",
+      "command": "npm run revisar",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ver web en local",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Publicar en la web (revisar + subir)",
+      "type": "shell",
+      "command": "npm run revisar; if ($?) { git add -A; git commit -m 'Actualización'; git push }",
+      "options": { "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] } },
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}
