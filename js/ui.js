@@ -152,22 +152,23 @@ export function conectarOtp(contenedor, alCompletar) {
 }
 
 // Mantiene viva la sesión con la actividad, actualiza la cuenta atrás cada segundo
-// y sale si la sesión caduca o se cierra en otra pestaña.
+// y sale si la sesión caduca o se cierra (también desde otra pestaña).
 export function vigilarSesion(auth, alTic, alSalir) {
-  let ultimaRenovacion = 0;
-  const actividad = () => {
+  let ultimaRenovacion = 0, saliendo = false;
+  const salir = (motivo) => { if (!saliendo) { saliendo = true; alSalir(motivo); } };
+  const actividad = async () => {
     if (Date.now() - ultimaRenovacion > 15000) {
       ultimaRenovacion = Date.now();
-      if (!auth.renovarActividad()) alSalir("expirada");
+      if (!(await auth.renovarActividad())) salir("expirada");
     }
   };
   ["pointerdown", "keydown", "scroll", "touchstart"].forEach((ev) => addEventListener(ev, actividad, { passive: true }));
-  const tic = () => {
-    const s = auth.sesionActual();
-    if (!s) return alSalir("expirada");
+  const tic = async () => {
+    const s = await auth.sesionActual();
+    if (!s) return salir("expirada");
     alTic(s, auth.limiteSesion(s) - Date.now());
   };
   tic();
   setInterval(tic, 1000);
-  addEventListener("storage", () => { if (!auth.sesionActual()) alSalir("salida"); });
+  auth.alCerrarseLaSesion(() => salir("salida"));
 }

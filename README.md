@@ -13,7 +13,7 @@ El código vive en esta carpeta (ábrela en VS Code) y en GitHub. Cada vez que s
 - `panel.html` – panel privado (sesión, seguridad, actividad, cambiar contraseña, eliminar cuenta)
 - `js/cripto.js` – cifrado de contraseñas (PBKDF2), códigos 2FA (TOTP) y fuerza de contraseña
 - `js/auth.js` – cuentas, bloqueo por intentos y sesiones
-- Las cuentas se guardan **solo en el navegador de cada persona** (GitHub Pages no tiene servidor). Para cuentas compartidas entre dispositivos hace falta un servicio como Firebase o Supabase.
+- Las cuentas, el historial de correos y los borradores se guardan **en la nube (Supabase)**: se puede entrar desde cualquier dispositivo. Cada usuario solo puede ver sus propios datos (reglas RLS en `supabase/esquema.sql`).
 
 ## Estructura
 - `index.html` – pantalla principal (protegida: sin sesión manda al login)

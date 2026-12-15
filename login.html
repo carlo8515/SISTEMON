@@ -40,15 +40,15 @@
       <p class="aparecer" style="--d:2">SISTEMON es tu sistema de ayuda: envío de correos, organización de tareas y todo lo que necesitas en un solo lugar, de forma rápida y sencilla. Y con tu cuenta siempre protegida.</p>
 
       <ul class="ventajas">
-        <li class="aparecer" style="--d:3"><span class="icono"><svg><use href="#i-candado"/></svg></span><div><strong>Cifrado PBKDF2-SHA256</strong>210.000 iteraciones y sal única por cuenta.</div></li>
+        <li class="aparecer" style="--d:3"><span class="icono"><svg><use href="#i-candado"/></svg></span><div><strong>Cuentas seguras en la nube</strong>Contraseñas cifradas con bcrypt y conexión HTTPS. Entra desde cualquier dispositivo.</div></li>
         <li class="aparecer" style="--d:4"><span class="icono"><svg><use href="#i-movil"/></svg></span><div><strong>Verificación en dos pasos</strong>Google Authenticator, Microsoft Authenticator y Authy.</div></li>
-        <li class="aparecer" style="--d:5"><span class="icono"><svg><use href="#i-escudo"/></svg></span><div><strong>Protección anti fuerza bruta</strong>Bloqueo progresivo tras 5 intentos fallidos.</div></li>
+        <li class="aparecer" style="--d:5"><span class="icono"><svg><use href="#i-escudo"/></svg></span><div><strong>Protección anti fuerza bruta</strong>El servidor limita los intentos para frenar ataques.</div></li>
         <li class="aparecer" style="--d:6"><span class="icono"><svg><use href="#i-reloj"/></svg></span><div><strong>Sesiones inteligentes</strong>Caducan por inactividad y se sincronizan entre pestañas.</div></li>
       </ul>
 
       <div class="cifras aparecer" style="--d:7">
-        <div><strong data-contar="210">0</strong><span>mil iteraciones</span></div>
-        <div><strong data-contar="256">0</strong><span>bits de hash</span></div>
+        <div><strong data-contar="100">0</strong><span>% en la nube</span></div>
+        <div><strong data-contar="2">0</strong><span>pasos de verificación</span></div>
         <div><strong data-contar="30">0</strong><span>seg. por código</span></div>
       </div>
     </section>
@@ -89,7 +89,7 @@
           <button type="button" class="enlace" data-ir="recuperar">¿Olvidaste tu contraseña?</button>
         </div>
         <button type="submit" class="boton boton-primario boton-bloque" id="entrar-boton"><span>Iniciar sesión</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
-        <p class="nota"><svg><use href="#i-escudo"/></svg> Conexión cifrada · Las cuentas se guardan en este navegador</p>
+        <p class="nota"><svg><use href="#i-escudo"/></svg> Conexión cifrada · Tu cuenta está guardada en la nube</p>
       </form>
 
       <!-- Registro -->
@@ -140,54 +140,39 @@
         <button type="submit" class="boton boton-primario boton-bloque" id="registro-boton"><span>Crear cuenta</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
       </form>
 
-      <!-- Códigos de recuperación tras registrarse -->
-      <div id="vista-codigos" class="vista" hidden>
-        <div class="icono-grande"><svg><use href="#i-llave"/></svg></div>
-        <h2>Guarda tus códigos de recuperación</h2>
-        <p class="sub">Si olvidas tu contraseña o pierdes el teléfono, podrás entrar con uno de estos códigos. Cada uno sirve <strong>una sola vez</strong> y no volverán a mostrarse.</p>
-        <ul class="codigos" id="codigos-lista"></ul>
-        <div class="acciones">
-          <button type="button" class="boton boton-chico" id="codigos-copiar">Copiar</button>
-          <button type="button" class="boton boton-chico" id="codigos-descargar">Descargar .txt</button>
-        </div>
-        <label class="interruptor" style="margin: 1.25rem 0"><input type="checkbox" id="codigos-guardados"><span class="riel"></span> Los he guardado en un lugar seguro</label>
-        <button type="button" class="boton boton-primario boton-bloque" id="codigos-continuar" disabled><span>Continuar</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
+      <!-- Revisa tu correo (tras registrarse o pedir recuperación) -->
+      <div id="vista-confirmar" class="vista" hidden>
+        <div class="icono-grande pulsando"><svg><use href="#i-correo"/></svg></div>
+        <h2 id="confirmar-titulo">Revisa tu correo</h2>
+        <p class="sub" id="confirmar-texto">Te enviamos un enlace de confirmación. Ábrelo para activar tu cuenta y después inicia sesión.</p>
+        <p class="sub">¿No lo ves? Mira también en la carpeta de spam.</p>
+        <button type="button" class="boton boton-chico boton-bloque" id="confirmar-reenviar"><span>Reenviar correo</span></button>
+        <p class="volver"><button type="button" class="enlace" data-ir="entrar">← Volver a iniciar sesión</button></p>
       </div>
 
       <!-- Verificación en dos pasos -->
       <form id="vista-2fa" class="vista" novalidate hidden>
         <div class="icono-grande pulsando"><svg><use href="#i-movil"/></svg></div>
         <h2>Verificación en dos pasos</h2>
-        <p class="sub" id="2fa-texto">Escribe el código de 6 dígitos de tu app de autenticación.</p>
-        <div id="2fa-otp">
-          <div class="otp" id="otp">
-            <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Dígito 1">
-            <input inputmode="numeric" maxlength="1" aria-label="Dígito 2">
-            <input inputmode="numeric" maxlength="1" aria-label="Dígito 3">
-            <input inputmode="numeric" maxlength="1" aria-label="Dígito 4">
-            <input inputmode="numeric" maxlength="1" aria-label="Dígito 5">
-            <input inputmode="numeric" maxlength="1" aria-label="Dígito 6">
-          </div>
-          <div class="temporizador-otp" aria-hidden="true"><span id="otp-barra"></span></div>
+        <p class="sub">Escribe el código de 6 dígitos de tu app de autenticación.</p>
+        <div class="otp" id="otp">
+          <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Dígito 1">
+          <input inputmode="numeric" maxlength="1" aria-label="Dígito 2">
+          <input inputmode="numeric" maxlength="1" aria-label="Dígito 3">
+          <input inputmode="numeric" maxlength="1" aria-label="Dígito 4">
+          <input inputmode="numeric" maxlength="1" aria-label="Dígito 5">
+          <input inputmode="numeric" maxlength="1" aria-label="Dígito 6">
         </div>
-        <div class="campo" id="2fa-recuperacion" hidden>
-          <div class="control">
-            <svg class="icono-campo"><use href="#i-llave"/></svg>
-            <input type="text" id="2fa-codigo" autocomplete="off" placeholder=" " spellcheck="false">
-            <label for="2fa-codigo">Código de recuperación</label>
-          </div>
-        </div>
+        <div class="temporizador-otp" aria-hidden="true"><span id="otp-barra"></span></div>
         <button type="submit" class="boton boton-primario boton-bloque" id="2fa-boton"><span>Verificar</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
-        <div class="separador">o</div>
-        <p class="volver"><button type="button" class="enlace" id="2fa-alternar">Usar un código de recuperación</button></p>
-        <p class="volver"><button type="button" class="enlace" data-ir="entrar">← Volver</button></p>
+        <p class="volver"><button type="button" class="enlace" data-ir="entrar">← Cancelar y volver</button></p>
       </form>
 
-      <!-- Recuperar contraseña -->
+      <!-- Pedir recuperación por correo -->
       <form id="vista-recuperar" class="vista" novalidate hidden>
         <div class="icono-grande"><svg><use href="#i-llave"/></svg></div>
-        <h2>Restablecer contraseña</h2>
-        <p class="sub">Usa uno de los códigos de recuperación que guardaste al crear la cuenta.</p>
+        <h2>¿Olvidaste tu contraseña?</h2>
+        <p class="sub">Escribe tu correo y te enviaremos un enlace para crear una nueva.</p>
         <div class="campo">
           <div class="control">
             <svg class="icono-campo"><use href="#i-correo"/></svg>
@@ -196,35 +181,41 @@
           </div>
           <p class="error-campo" id="recuperar-email-error"></p>
         </div>
-        <div class="campo">
-          <div class="control">
-            <svg class="icono-campo"><use href="#i-llave"/></svg>
-            <input type="text" id="recuperar-codigo" autocomplete="off" placeholder=" " spellcheck="false" required>
-            <label for="recuperar-codigo">Código (XXXXX-XXXXX)</label>
-          </div>
-          <p class="error-campo" id="recuperar-codigo-error"></p>
-        </div>
+        <button type="submit" class="boton boton-primario boton-bloque" id="recuperar-boton"><span>Enviar enlace</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
+        <p class="volver"><button type="button" class="enlace" data-ir="entrar">← Volver a iniciar sesión</button></p>
+      </form>
+
+      <!-- Nueva contraseña (al abrir el enlace del correo) -->
+      <form id="vista-nueva" class="vista" novalidate hidden>
+        <div class="icono-grande"><svg><use href="#i-candado"/></svg></div>
+        <h2>Crea una contraseña nueva</h2>
+        <p class="sub">Elige una contraseña segura que no hayas usado antes.</p>
         <div class="campo">
           <div class="control">
             <svg class="icono-campo"><use href="#i-candado"/></svg>
-            <input type="password" id="recuperar-password" autocomplete="new-password" placeholder=" " required>
-            <label for="recuperar-password">Nueva contraseña</label>
-            <button type="button" class="ojo" data-ojo="recuperar-password" aria-pressed="false" aria-label="Mostrar contraseña"><svg class="abierto"><use href="#i-ojo"/></svg><svg class="cerrado"><use href="#i-ojo-no"/></svg></button>
+            <input type="password" id="nueva-password" autocomplete="new-password" placeholder=" " required>
+            <label for="nueva-password">Nueva contraseña</label>
+            <button type="button" class="ojo" data-ojo="nueva-password" aria-pressed="false" aria-label="Mostrar contraseña"><svg class="abierto"><use href="#i-ojo"/></svg><svg class="cerrado"><use href="#i-ojo-no"/></svg></button>
           </div>
-          <div class="medidor" id="recuperar-medidor">
+          <div class="medidor" id="nueva-medidor">
             <div class="medidor-barra"></div>
             <p class="medidor-texto"></p>
             <ul class="requisitos">
               <li data-req="largo">10+ caracteres</li><li data-req="mayus">Mayúscula</li><li data-req="minus">Minúscula</li><li data-req="numero">Número</li><li data-req="simbolo">Símbolo</li>
             </ul>
           </div>
-          <p class="error-campo" id="recuperar-password-error"></p>
+          <p class="error-campo" id="nueva-password-error"></p>
         </div>
-        <button type="submit" class="boton boton-primario boton-bloque" id="recuperar-boton"><span>Cambiar contraseña</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
-        <p class="volver"><button type="button" class="enlace" data-ir="entrar">← Volver a iniciar sesión</button></p>
+        <div class="campo">
+          <div class="control">
+            <svg class="icono-campo"><use href="#i-escudo"/></svg>
+            <input type="password" id="nueva-confirmar" autocomplete="new-password" placeholder=" " required>
+            <label for="nueva-confirmar">Repite la contraseña</label>
+          </div>
+          <p class="error-campo" id="nueva-confirmar-error"></p>
+        </div>
+        <button type="submit" class="boton boton-primario boton-bloque" id="nueva-boton"><span>Guardar contraseña</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
       </form>
-
-
 
       <!-- Acceso concedido -->
       <div class="exito" id="exito" hidden>

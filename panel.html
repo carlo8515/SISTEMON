@@ -78,9 +78,10 @@
           <div id="2fa-config" hidden>
             <ol class="pasos">
               <li>Abre Google Authenticator, Microsoft Authenticator o Authy en tu teléfono.</li>
-              <li>Pulsa “Añadir cuenta” → “Introducir clave manualmente”.</li>
-              <li>Escribe esta clave (tipo: basada en tiempo):</li>
+              <li>Pulsa “Añadir cuenta” y escanea este código QR:</li>
             </ol>
+            <img id="2fa-qr" alt="Código QR para la app de autenticación" width="180" height="180" style="background:#fff;border-radius:12px;padding:8px;margin:.5rem 0">
+            <p class="sub">¿No puedes escanearlo? Escribe esta clave a mano (tipo: basada en tiempo):</p>
             <div class="clave-secreta" id="2fa-clave"></div>
             <div class="acciones" style="max-width:420px">
               <button type="button" class="boton boton-chico" id="2fa-copiar">Copiar clave</button>
@@ -97,22 +98,6 @@
                 <button type="button" class="boton boton-chico" id="2fa-cancelar">Cancelar</button>
               </div>
             </form>
-          </div>
-        </div>
-
-        <div class="bloque">
-          <h3>Códigos de recuperación <span class="insignia" id="insignia-codigos"></span></h3>
-          <p>Sirven para entrar si pierdes el teléfono o para restablecer la contraseña. Cada código funciona una sola vez.</p>
-          <div class="acciones" style="max-width:420px">
-            <button type="button" class="boton boton-chico" id="codigos-regenerar">Generar códigos nuevos</button>
-          </div>
-          <div id="codigos-nuevos" hidden style="max-width:520px">
-            <ul class="codigos" id="codigos-lista"></ul>
-            <div class="acciones">
-              <button type="button" class="boton boton-chico" id="codigos-copiar">Copiar</button>
-              <button type="button" class="boton boton-chico" id="codigos-descargar">Descargar .txt</button>
-              <button type="button" class="boton boton-chico" id="codigos-ocultar">Ya los guardé</button>
-            </div>
           </div>
         </div>
 

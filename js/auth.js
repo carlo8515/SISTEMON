@@ -1,33 +1,48 @@
-// Cuentas y sesiones guardadas en este navegador (GitHub Pages no tiene servidor).
-import {
-  aleatorio, bytesAHex, hashPassword, igualdadSegura, sha256Hex, base32Codificar, verificarTotp,
-} from "./cripto.js";
+// Cuentas y sesiones en la nube (Supabase Auth + base de datos con RLS).
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { SUPABASE_URL, SUPABASE_CLAVE } from "./config.js";
 
-const K_USUARIOS = "sistemon.usuarios";
-const K_INTENTOS = "sistemon.intentos";
-const K_SESION = "sistemon.sesion";
-const K_PENDIENTE = "sistemon.pendiente2fa";
+// Se guarda antes de crear el cliente, porque Supabase limpia el "#..." de la URL al leerlo.
+export const HASH_INICIAL = location.hash;
 
-const ITERACIONES = 210000;
-const MAX_INTENTOS = 5;
-const BLOQUEO_BASE_MS = 60 * 1000;
-const PENDIENTE_MS = 5 * 60 * 1000;
+const K_RECORDAR = "sistemon.recordar";
+const K_ACTIVIDAD = "sistemon.actividad";
+const K_INICIO = "sistemon.inicio";
 export const INACTIVIDAD_MS = 15 * 60 * 1000;
 export const RECORDAR_MS = 7 * 24 * 3600 * 1000;
-const MAX_SESION_MS = 12 * 3600 * 1000;
-const SAL_FICTICIA = "00".repeat(16);
 
-const leer = (k, almacen = localStorage) => JSON.parse(almacen.getItem(k) || "null");
-const escribir = (k, v, almacen = localStorage) => almacen.setItem(k, JSON.stringify(v));
-const usuarios = () => leer(K_USUARIOS) || {};
-const guardarUsuarios = (u) => escribir(K_USUARIOS, u);
-const normalizar = (e) => String(e || "").trim().toLowerCase();
+// "Recordarme": la sesión va a localStorage (sobrevive al cerrar el navegador);
+// si no, a sessionStorage (se borra al cerrar la pestaña).
+const recordando = () => localStorage.getItem(K_RECORDAR) === "1";
+const almacen = () => (recordando() ? localStorage : sessionStorage);
+const storage = {
+  getItem: (k) => almacen().getItem(k),
+  setItem: (k, v) => almacen().setItem(k, v),
+  removeItem: (k) => { localStorage.removeItem(k); sessionStorage.removeItem(k); },
+};
 
-export const correoValido = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizar(e));
+export const sb = createClient(SUPABASE_URL, SUPABASE_CLAVE, {
+  auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" },
+});
+
+const BASE = new URL(".", location.href).href;
+export const correoValido = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || "").trim());
 
 class ErrorAuth extends Error {}
 
-// ---------- Utilidades internas ----------
+export function traducirError(e) {
+  const m = String(e?.message || e || "");
+  if (e?.status === 429 || /rate limit|too many/i.test(m)) return "Demasiados intentos. Espera unos minutos y vuelve a probar.";
+  if (/invalid login credentials/i.test(m)) return "Correo o contraseña incorrectos.";
+  if (/email not confirmed/i.test(m)) return "Todavía no has confirmado tu correo. Revisa tu bandeja de entrada.";
+  if (/already registered|already exists/i.test(m)) return "Ya existe una cuenta con ese correo.";
+  if (/password should be|weak password/i.test(m)) return "La contraseña no es suficientemente segura.";
+  if (/same.*password|different from the old/i.test(m)) return "La nueva contraseña debe ser distinta de la actual.";
+  if (/invalid.*(totp|code)|code.*invalid|expired/i.test(m)) return "El código no es correcto o ha caducado.";
+  if (/failed to fetch|network/i.test(m)) return "No hay conexión con el servidor. Revisa tu internet.";
+  return m || "Ha ocurrido un error inesperado.";
+}
+
 function navegador() {
   const ua = navigator.userAgent;
   const nav = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Chrome\//.test(ua) ? "Chrome"
@@ -37,321 +52,215 @@ function navegador() {
   return so ? `${nav} · ${so}` : nav;
 }
 
-function evento(u, tipo, ok = true) {
-  u.historial = [{ fecha: Date.now(), tipo, ok, dispositivo: navegador() }, ...(u.historial || [])].slice(0, 25);
+async function evento(tipo, ok = true) {
+  try { await sb.from("actividad").insert({ tipo, ok, dispositivo: navegador() }); } catch {}
 }
 
-function nuevosCodigos() {
-  return Array.from({ length: 8 }, () => {
-    const h = bytesAHex(aleatorio(5)).toUpperCase();
-    return `${h.slice(0, 5)}-${h.slice(5)}`;
-  });
-}
-const limpiarCodigo = (c) => String(c).replace(/[\s-]/g, "").toUpperCase();
-const hashearCodigos = (codigos) => Promise.all(codigos.map((c) => sha256Hex(limpiarCodigo(c))));
-
-async function usarCodigoRecuperacion(u, codigo) {
-  const h = await sha256Hex(limpiarCodigo(codigo));
-  const i = (u.codigos || []).findIndex((x) => igualdadSegura(x, h));
-  if (i < 0) return false;
-  u.codigos.splice(i, 1); // cada código sirve una sola vez
-  return true;
+async function nivel() {
+  const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  return data || {};
 }
 
-async function passwordCorrecta(u, password) {
-  return igualdadSegura(await hashPassword(password, u.sal, u.iter), u.hash);
+function marcarInicio() {
+  const ahora = String(Date.now());
+  almacen().setItem(K_INICIO, ahora);
+  almacen().setItem(K_ACTIVIDAD, ahora);
 }
 
-// Bloqueo por intentos: se guarda para cualquier correo, exista o no, para no revelar qué cuentas existen.
-function estadoIntentos(email) {
-  return (leer(K_INTENTOS) || {})[email] || { fallos: 0, bloqueos: 0, hasta: 0 };
-}
-function guardarIntentos(email, estado) {
-  const todos = leer(K_INTENTOS) || {};
-  todos[email] = estado;
-  escribir(K_INTENTOS, todos);
-}
-function comprobarBloqueo(email) {
-  const e = estadoIntentos(email);
-  if (e.hasta > Date.now()) return { estado: "bloqueado", hasta: e.hasta };
-  return null;
-}
-function registrarFallo(email) {
-  const e = estadoIntentos(email);
-  e.fallos++;
-  if (e.fallos >= MAX_INTENTOS) {
-    e.bloqueos++;
-    e.hasta = Date.now() + BLOQUEO_BASE_MS * 2 ** (e.bloqueos - 1); // 1, 2, 4, 8... minutos
-    e.fallos = 0;
-    guardarIntentos(email, e);
-    return { estado: "bloqueado", hasta: e.hasta };
-  }
-  guardarIntentos(email, e);
-  return { estado: "error", restantes: MAX_INTENTOS - e.fallos };
-}
-const limpiarFallos = (email) => guardarIntentos(email, { fallos: 0, bloqueos: 0, hasta: 0 });
-
-function crearSesion(email, recordar) {
-  const todos = usuarios();
-  const u = todos[email];
-  const ahora = Date.now();
-  const sesion = {
-    token: bytesAHex(aleatorio(32)),
-    email,
-    version: u.version || 0,
-    recordar: !!recordar,
-    inicio: ahora,
-    ultimaActividad: ahora,
-    expira: ahora + (recordar ? RECORDAR_MS : MAX_SESION_MS),
-  };
-  u.accesoAnterior = u.ultimoAcceso || null;
-  u.ultimoAcceso = ahora;
-  evento(u, recordar ? "Inicio de sesión (recordado)" : "Inicio de sesión");
-  guardarUsuarios(todos);
-  sessionStorage.removeItem(K_SESION);
-  localStorage.removeItem(K_SESION);
-  escribir(K_SESION, sesion, recordar ? localStorage : sessionStorage);
-  return sesion;
-}
-
-// ---------- API pública ----------
+// ---------- Registro e inicio de sesión ----------
 export async function registrar({ nombre, email, password }) {
-  email = normalizar(email);
-  const todos = usuarios();
-  if (todos[email]) throw new ErrorAuth("Ya existe una cuenta con ese correo.");
-  const sal = bytesAHex(aleatorio(16));
-  const codigos = nuevosCodigos();
-  todos[email] = {
-    nombre: String(nombre).trim(),
-    email,
-    sal,
-    hash: await hashPassword(password, sal, ITERACIONES),
-    iter: ITERACIONES,
-    creado: Date.now(),
-    passwordCambiada: Date.now(),
-    totp: null,
-    ultimoPasoTotp: -1,
-    codigos: await hashearCodigos(codigos),
-    version: 0,
-    historial: [],
-  };
-  evento(todos[email], "Cuenta creada");
-  guardarUsuarios(todos);
-  return codigos;
+  const { data, error } = await sb.auth.signUp({
+    email: email.trim(),
+    password,
+    options: { data: { nombre: nombre.trim() }, emailRedirectTo: `${BASE}login.html` },
+  });
+  if (error) throw new ErrorAuth(traducirError(error));
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    throw new ErrorAuth("Ya existe una cuenta con ese correo.");
+  }
+  if (data.session) marcarInicio();
+  return { confirmar: !data.session };
 }
 
 export async function iniciarSesion(email, password, recordar) {
-  email = normalizar(email);
-  const bloqueo = comprobarBloqueo(email);
-  if (bloqueo) return bloqueo;
-
-  const todos = usuarios();
-  const u = todos[email];
-  // Se calcula el hash aunque la cuenta no exista, para que el tiempo de respuesta sea igual.
-  const hash = await hashPassword(password, u ? u.sal : SAL_FICTICIA, u ? u.iter : ITERACIONES);
-  if (!u || !igualdadSegura(hash, u.hash)) {
-    if (u) {
-      evento(u, "Contraseña incorrecta", false);
-      guardarUsuarios(todos);
-    }
-    return registrarFallo(email);
+  // Elegir dónde se guarda la sesión ANTES de crearla.
+  localStorage.setItem(K_RECORDAR, recordar ? "1" : "0");
+  const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+  if (error) {
+    if (/email not confirmed/i.test(error.message)) return { estado: "sin-confirmar" };
+    if (error.status === 429) return { estado: "bloqueado" };
+    return { estado: "error", mensaje: traducirError(error) };
   }
-
-  limpiarFallos(email);
-  if (u.totp) {
-    escribir(K_PENDIENTE, { email, recordar: !!recordar, expira: Date.now() + PENDIENTE_MS }, sessionStorage);
-    return { estado: "2fa" };
-  }
-  crearSesion(email, recordar);
+  marcarInicio();
+  const n = await nivel();
+  if (n.nextLevel === "aal2" && n.currentLevel !== "aal2") return { estado: "2fa" };
+  await evento(recordar ? "Inicio de sesión (recordado)" : "Inicio de sesión");
   return { estado: "ok" };
 }
 
-export function hay2faPendiente() {
-  const p = leer(K_PENDIENTE, sessionStorage);
-  return !!p && p.expira > Date.now();
+export async function reenviarConfirmacion(email) {
+  const { error } = await sb.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: `${BASE}login.html` } });
+  if (error) throw new ErrorAuth(traducirError(error));
 }
 
-export function cancelar2fa() {
-  sessionStorage.removeItem(K_PENDIENTE);
+export async function hay2faPendiente() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return false;
+  const n = await nivel();
+  return n.nextLevel === "aal2" && n.currentLevel !== "aal2";
+}
+
+export async function cancelar2fa() {
+  await sb.auth.signOut({ scope: "local" });
 }
 
 export async function verificar2fa(codigo) {
-  const p = leer(K_PENDIENTE, sessionStorage);
-  if (!p || p.expira < Date.now()) {
-    cancelar2fa();
-    return { estado: "expirado" };
-  }
-  const bloqueo = comprobarBloqueo(p.email);
-  if (bloqueo) return bloqueo;
-
-  const todos = usuarios();
-  const u = todos[p.email];
-  let valido = false;
-  if (/^\d{6}$/.test(codigo)) {
-    const paso = await verificarTotp(u.totp, codigo);
-    valido = paso > u.ultimoPasoTotp; // un código ya usado no vale dos veces
-    if (valido) u.ultimoPasoTotp = paso;
-  } else {
-    valido = await usarCodigoRecuperacion(u, codigo);
-    if (valido) evento(u, "Código de recuperación usado");
-  }
-  if (!valido) {
-    evento(u, "Código 2FA incorrecto", false);
-    guardarUsuarios(todos);
-    return registrarFallo(p.email);
-  }
-  guardarUsuarios(todos);
-  limpiarFallos(p.email);
-  cancelar2fa();
-  crearSesion(p.email, p.recordar);
+  const { data } = await sb.auth.mfa.listFactors();
+  const factor = data?.totp?.[0];
+  if (!factor) return { estado: "error", mensaje: "No hay verificación en dos pasos configurada." };
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code: codigo });
+  if (error) return { estado: error.status === 429 ? "bloqueado" : "error", mensaje: traducirError(error) };
+  marcarInicio();
+  await evento("Inicio de sesión (con 2FA)");
   return { estado: "ok" };
 }
 
-export async function restablecerPassword(email, codigo, nueva) {
-  email = normalizar(email);
-  const bloqueo = comprobarBloqueo(email);
-  if (bloqueo) return bloqueo;
-  const todos = usuarios();
-  const u = todos[email];
-  if (!u || !(await usarCodigoRecuperacion(u, codigo))) return registrarFallo(email);
-  u.sal = bytesAHex(aleatorio(16));
-  u.hash = await hashPassword(nueva, u.sal, ITERACIONES);
-  u.iter = ITERACIONES;
-  u.passwordCambiada = Date.now();
-  u.version = (u.version || 0) + 1; // cierra cualquier sesión abierta
-  evento(u, "Contraseña restablecida con código");
-  guardarUsuarios(todos);
-  limpiarFallos(email);
-  return { estado: "ok", codigosRestantes: u.codigos.length };
+// ---------- Recuperar contraseña por correo ----------
+export async function pedirRestablecimiento(email) {
+  const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${BASE}login.html` });
+  if (error && error.status === 429) throw new ErrorAuth(traducirError(error));
+  // Por seguridad no se revela si el correo tiene cuenta.
+}
+
+export const vieneDeRecuperacion = () => /type=recovery/.test(HASH_INICIAL);
+
+export function alEntrarEnRecuperacion(fn) {
+  sb.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") fn(); });
+}
+
+export async function guardarNuevaPassword(password) {
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) throw new ErrorAuth(traducirError(error));
+  await evento("Contraseña restablecida por correo");
+  await sb.auth.signOut({ scope: "local" });
 }
 
 // ---------- Sesión ----------
-function leerSesion() {
-  return leer(K_SESION, sessionStorage) || leer(K_SESION, localStorage);
-}
-
-export function limiteSesion(s) {
-  return s.recordar ? s.expira : Math.min(s.expira, s.ultimaActividad + INACTIVIDAD_MS);
-}
-
-export function sesionActual() {
-  const s = leerSesion();
-  if (!s) return null;
-  const u = usuarios()[s.email];
-  if (!u || (u.version || 0) !== s.version || limiteSesion(s) <= Date.now()) {
-    cerrarSesion(false);
+export async function sesionActual() {
+  const { data } = await sb.auth.getSession();
+  const session = data.session;
+  if (!session) return null;
+  const n = await nivel();
+  if (n.nextLevel === "aal2" && n.currentLevel !== "aal2") return null; // falta el segundo paso
+  const recordar = recordando();
+  const inicio = Number(almacen().getItem(K_INICIO)) || Date.now();
+  const actividad = Number(almacen().getItem(K_ACTIVIDAD)) || Date.now();
+  const limite = recordar ? inicio + RECORDAR_MS : actividad + INACTIVIDAD_MS;
+  if (Date.now() > limite) {
+    await sb.auth.signOut({ scope: "local" });
     return null;
   }
-  return s;
+  return { session, recordar, inicio, limite };
 }
 
-export function renovarActividad() {
-  const s = sesionActual();
+export const limiteSesion = (s) => s.limite;
+
+export async function renovarActividad() {
+  const s = await sesionActual();
   if (!s) return null;
-  s.ultimaActividad = Date.now();
-  escribir(K_SESION, s, s.recordar ? localStorage : sessionStorage);
+  almacen().setItem(K_ACTIVIDAD, String(Date.now()));
   return s;
 }
 
-export function cerrarSesion(registrar = true) {
-  const s = leerSesion();
-  if (s && registrar) {
-    const todos = usuarios();
-    if (todos[s.email]) {
-      evento(todos[s.email], "Cierre de sesión");
-      guardarUsuarios(todos);
-    }
-  }
-  sessionStorage.removeItem(K_SESION);
-  localStorage.removeItem(K_SESION);
+export function alCerrarseLaSesion(fn) {
+  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") fn(); });
 }
 
-// ---------- Acciones con la sesión iniciada ----------
-function usuarioDeSesion() {
-  const s = sesionActual();
-  if (!s) throw new ErrorAuth("Tu sesión ha terminado.");
-  const todos = usuarios();
-  return { s, todos, u: todos[s.email] };
+export async function cerrarSesion() {
+  await evento("Cierre de sesión");
+  await sb.auth.signOut({ scope: "local" });
 }
 
-export function datosUsuario() {
-  const { u } = usuarioDeSesion();
+export async function cerrarTodasLasSesiones() {
+  await evento("Todas las sesiones cerradas");
+  await sb.auth.signOut({ scope: "global" });
+}
+
+// ---------- Datos y acciones con la sesión iniciada ----------
+export async function datosUsuario() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) throw new ErrorAuth("Tu sesión ha terminado.");
+  const [perfil, factores, actividad] = await Promise.all([
+    sb.from("perfiles").select("nombre, creado").eq("id", user.id).maybeSingle(),
+    sb.auth.mfa.listFactors(),
+    sb.from("actividad").select("tipo, ok, dispositivo, fecha").order("fecha", { ascending: false }).limit(25),
+  ]);
+  const historial = (actividad.data || []).map((h) => ({ ...h, fecha: Date.parse(h.fecha) }));
+  const inicios = historial.filter((h) => h.tipo.startsWith("Inicio de sesión"));
+  const cambio = historial.find((h) => /Contraseña (cambiada|restablecida)/.test(h.tipo));
+  const nombre = perfil.data?.nombre || user.user_metadata?.nombre || user.email.split("@")[0];
   return {
-    nombre: u.nombre,
-    email: u.email,
-    creado: u.creado,
-    accesoAnterior: u.accesoAnterior,
-    passwordCambiada: u.passwordCambiada,
-    tiene2fa: !!u.totp,
-    codigosRestantes: (u.codigos || []).length,
-    historial: u.historial || [],
+    id: user.id,
+    nombre,
+    email: user.email,
+    creado: Date.parse(user.created_at),
+    correoConfirmado: !!user.email_confirmed_at,
+    accesoAnterior: inicios[1]?.fecha || null,
+    passwordCambiada: cambio?.fecha || Date.parse(user.created_at),
+    tiene2fa: (factores.data?.totp || []).length > 0,
+    historial,
   };
 }
 
+async function comprobarPassword(password) {
+  const { data, error } = await sb.rpc("verificar_password", { p: password });
+  if (error) throw new ErrorAuth(traducirError(error));
+  if (!data) throw new ErrorAuth("La contraseña no es correcta.");
+}
+
 export async function cambiarPassword(actual, nueva) {
-  const { s, todos, u } = usuarioDeSesion();
-  if (!(await passwordCorrecta(u, actual))) throw new ErrorAuth("La contraseña actual no es correcta.");
-  if (await passwordCorrecta(u, nueva)) throw new ErrorAuth("La nueva contraseña debe ser distinta de la actual.");
-  u.sal = bytesAHex(aleatorio(16));
-  u.hash = await hashPassword(nueva, u.sal, ITERACIONES);
-  u.iter = ITERACIONES;
-  u.passwordCambiada = Date.now();
-  u.version = (u.version || 0) + 1; // cierra las otras sesiones...
-  evento(u, "Contraseña cambiada");
-  guardarUsuarios(todos);
-  s.version = u.version; // ...pero mantiene esta
-  escribir(K_SESION, s, s.recordar ? localStorage : sessionStorage);
+  await comprobarPassword(actual);
+  if (actual === nueva) throw new ErrorAuth("La nueva contraseña debe ser distinta de la actual.");
+  const { error } = await sb.auth.updateUser({ password: nueva });
+  if (error) throw new ErrorAuth(traducirError(error));
+  await evento("Contraseña cambiada");
+  await sb.auth.signOut({ scope: "others" }); // cierra las demás sesiones
 }
 
-export function prepararTotp() {
-  const { u } = usuarioDeSesion();
-  const clave = base32Codificar(aleatorio(20));
-  const uri = `otpauth://totp/SISTEMON:${encodeURIComponent(u.email)}?secret=${clave}&issuer=SISTEMON&algorithm=SHA1&digits=6&period=30`;
-  return { clave, uri };
+export async function prepararTotp() {
+  // Quita intentos anteriores sin terminar.
+  const { data: lista } = await sb.auth.mfa.listFactors();
+  for (const f of lista?.all || []) {
+    if (f.factor_type === "totp" && f.status !== "verified") await sb.auth.mfa.unenroll({ factorId: f.id });
+  }
+  const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `SISTEMON ${Date.now()}` });
+  if (error) throw new ErrorAuth(traducirError(error));
+  return { factorId: data.id, clave: data.totp.secret, uri: data.totp.uri, qr: data.totp.qr_code };
 }
 
-export async function confirmarTotp(clave, codigo) {
-  const { todos, u } = usuarioDeSesion();
-  const paso = await verificarTotp(clave, codigo);
-  if (paso < 0) throw new ErrorAuth("El código no coincide. Revisa la hora de tu teléfono e inténtalo de nuevo.");
-  u.totp = clave;
-  u.ultimoPasoTotp = paso;
-  evento(u, "Verificación en dos pasos activada");
-  guardarUsuarios(todos);
+export async function confirmarTotp(factorId, codigo) {
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: codigo });
+  if (error) throw new ErrorAuth("El código no coincide. Revisa la hora de tu teléfono e inténtalo de nuevo.");
+  await evento("Verificación en dos pasos activada");
+}
+
+export async function cancelarTotp(factorId) {
+  if (factorId) await sb.auth.mfa.unenroll({ factorId });
 }
 
 export async function desactivarTotp(password) {
-  const { todos, u } = usuarioDeSesion();
-  if (!(await passwordCorrecta(u, password))) throw new ErrorAuth("Contraseña incorrecta.");
-  u.totp = null;
-  u.ultimoPasoTotp = -1;
-  evento(u, "Verificación en dos pasos desactivada");
-  guardarUsuarios(todos);
-}
-
-export async function regenerarCodigos(password) {
-  const { todos, u } = usuarioDeSesion();
-  if (!(await passwordCorrecta(u, password))) throw new ErrorAuth("Contraseña incorrecta.");
-  const codigos = nuevosCodigos();
-  u.codigos = await hashearCodigos(codigos);
-  evento(u, "Códigos de recuperación regenerados");
-  guardarUsuarios(todos);
-  return codigos;
-}
-
-export function cerrarTodasLasSesiones() {
-  const { todos, u } = usuarioDeSesion();
-  u.version = (u.version || 0) + 1;
-  evento(u, "Todas las sesiones cerradas");
-  guardarUsuarios(todos);
-  cerrarSesion(false);
+  await comprobarPassword(password);
+  const { data } = await sb.auth.mfa.listFactors();
+  for (const f of data?.totp || []) {
+    const { error } = await sb.auth.mfa.unenroll({ factorId: f.id });
+    if (error) throw new ErrorAuth(traducirError(error));
+  }
+  await evento("Verificación en dos pasos desactivada");
 }
 
 export async function eliminarCuenta(password) {
-  const { s, todos, u } = usuarioDeSesion();
-  if (!(await passwordCorrecta(u, password))) throw new ErrorAuth("Contraseña incorrecta.");
-  delete todos[s.email];
-  localStorage.removeItem(`sistemon.correos.${s.email}`);
-  guardarUsuarios(todos);
-  cerrarSesion(false);
+  const { data, error } = await sb.rpc("eliminar_mi_cuenta", { p: password });
+  if (error) throw new ErrorAuth(traducirError(error));
+  if (!data) throw new ErrorAuth("La contraseña no es correcta.");
+  await sb.auth.signOut({ scope: "local" });
 }

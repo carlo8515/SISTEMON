@@ -7,24 +7,40 @@ const id = (x) => document.getElementById(x);
 const irAlLogin = (motivo) => location.replace(`login.html${motivo ? `?motivo=${motivo}` : ""}`);
 const esCorreo = (e) => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(e);
 
-if (!auth.sesionActual()) irAlLogin();
-else iniciar();
+if (!(await auth.sesionActual())) irAlLogin();
+else await iniciar();
 
-function iniciar() {
+async function iniciar() {
   document.body.classList.remove("verificando");
   particulas(id("particulas"), { maximo: 60 });
   focoDeLuz(document.querySelectorAll(".tarjeta"));
   ondas();
 
-  const usuario = auth.datosUsuario();
-  const CLAVE = `sistemon.correos.${usuario.email}`;
-  const leer = () => JSON.parse(localStorage.getItem(CLAVE) || '{"historial":[],"borrador":null}');
-  const guardar = (d) => localStorage.setItem(CLAVE, JSON.stringify(d));
+  const usuario = await auth.datosUsuario();
+  const sb = auth.sb;
+
+  // Todo se guarda en la nube (tablas correos_enviados y borradores, protegidas por RLS).
+  const [h, b] = await Promise.all([
+    sb.from("correos_enviados").select("para, cc, asunto, mensaje, servicio, fecha").order("fecha", { ascending: false }).limit(30),
+    sb.from("borradores").select("para, cc, asunto, mensaje").maybeSingle(),
+  ]);
+  const cache = {
+    historial: (h.data || []).map((x) => ({ ...x, fecha: Date.parse(x.fecha) })),
+    borrador: b.data && (b.data.para.length || b.data.cc.length || b.data.asunto || b.data.mensaje) ? b.data : null,
+  };
+  const leer = () => cache;
+  const fallo = (r) => { if (r.error) toast("⚠ No se pudo guardar en la nube. Revisa tu conexión."); return !r.error; };
+  const nube = {
+    guardarBorrador: async (d) => fallo(await sb.from("borradores").upsert({ user_id: usuario.id, ...d, actualizado: new Date().toISOString() })),
+    borrarBorrador: async () => fallo(await sb.from("borradores").delete().eq("user_id", usuario.id)),
+    registrarEnvio: async (d) => fallo(await sb.from("correos_enviados").insert({ para: d.para, cc: d.cc, asunto: d.asunto.slice(0, 200), mensaje: d.mensaje.slice(0, 20000), servicio: d.servicio })),
+    borrarHistorial: async () => fallo(await sb.from("correos_enviados").delete().eq("user_id", usuario.id)),
+  };
   const primerNombre = usuario.nombre.split(" ")[0];
 
   id("avatar").textContent = usuario.nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
   vigilarSesion(auth, (s, resta) => { id("reloj-mini").textContent = `⏱ ${formatearTiempo(resta)}`; }, irAlLogin);
-  id("salir").addEventListener("click", () => { auth.cerrarSesion(); irAlLogin("salida"); });
+  id("salir").addEventListener("click", async () => { await auth.cerrarSesion(); irAlLogin("salida"); });
 
   let toastTimer;
   const toast = (t) => {
@@ -114,12 +130,11 @@ function iniciar() {
     id("contador").textContent = `${id("mensaje").value.length} caracteres`;
     clearTimeout(temporizador);
     id("borrador-estado").textContent = "Guardando…";
-    temporizador = setTimeout(() => {
-      const d = leer();
-      d.borrador = { para: para.valor(), cc: cc.valor(), asunto: id("asunto").value, mensaje: id("mensaje").value };
-      guardar(d);
-      id("borrador-estado").textContent = "✓ Borrador guardado";
-    }, 500);
+    temporizador = setTimeout(async () => {
+      cache.borrador = { para: para.valor(), cc: cc.valor(), asunto: id("asunto").value.slice(0, 200), mensaje: id("mensaje").value.slice(0, 20000) };
+      if (await nube.guardarBorrador(cache.borrador)) id("borrador-estado").textContent = "✓ Borrador guardado en la nube";
+      else id("borrador-estado").textContent = "Sin guardar";
+    }, 800);
   }
   id("asunto").addEventListener("input", cambio);
   id("mensaje").addEventListener("input", cambio);
@@ -167,10 +182,12 @@ function iniciar() {
       if (b.dataset.enviar === "app") location.href = url;
       else window.open(url, "_blank", "noopener");
 
-      const datos = leer();
-      datos.historial = [{ ...d, servicio: b.textContent, fecha: Date.now() }, ...datos.historial].slice(0, 30);
-      datos.borrador = null;
-      guardar(datos);
+      const envio = { ...d, servicio: b.textContent.trim(), fecha: Date.now() };
+      cache.historial = [envio, ...cache.historial].slice(0, 30);
+      cache.borrador = null;
+      clearTimeout(temporizador);
+      nube.registrarEnvio(envio);
+      nube.borrarBorrador();
       limpiarFormulario();
       pintarLaterales();
       toast(`✓ Correo abierto en ${b.textContent}. Revísalo y pulsa Enviar allí.`);
@@ -184,9 +201,9 @@ function iniciar() {
   }
   id("limpiar").addEventListener("click", () => {
     limpiarFormulario();
-    const d = leer();
-    d.borrador = null;
-    guardar(d);
+    clearTimeout(temporizador);
+    cache.borrador = null;
+    nube.borrarBorrador();
   });
   id("copiar").addEventListener("click", (e) =>
     copiar(`Asunto: ${id("asunto").value}\n\n${id("mensaje").value}`, e.currentTarget)
@@ -235,11 +252,10 @@ function iniciar() {
     id("historial-vacio").hidden = historial.length > 0;
     id("borrar-historial").hidden = historial.length === 0;
   }
-  id("borrar-historial").addEventListener("click", () => {
+  id("borrar-historial").addEventListener("click", async () => {
     if (!confirm("¿Borrar el historial de correos enviados?")) return;
-    const d = leer();
-    d.historial = [];
-    guardar(d);
+    if (!(await nube.borrarHistorial())) return;
+    cache.historial = [];
     pintarLaterales();
   });
   pintarLaterales();

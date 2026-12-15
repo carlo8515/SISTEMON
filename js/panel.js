@@ -1,7 +1,7 @@
 import * as auth from "./auth.js";
 import {
   conCarga, conectarOjos, conectarMedidor, conectarOtp, mostrarAviso, ocultarAviso, formatearTiempo,
-  formatearFecha, descargarTexto, copiar, textoCodigos, pintarCodigos, vigilarSesion as vigilarSesionComun,
+  formatearFecha, copiar, vigilarSesion as vigilarSesionComun,
 } from "./ui.js";
 import { particulas, focoDeLuz, ondas, contar } from "./efectos.js";
 
@@ -9,17 +9,18 @@ const id = (x) => document.getElementById(x);
 const irAlLogin = (motivo) => location.replace(`login.html${motivo ? `?motivo=${motivo}` : ""}`);
 
 // Página protegida: sin sesión válida no se muestra nada.
-if (!auth.sesionActual()) irAlLogin();
-else iniciar();
+let datos = null;
+if (!(await auth.sesionActual())) irAlLogin();
+else await iniciar();
 
-function iniciar() {
+async function iniciar() {
   document.body.classList.remove("verificando");
   particulas(document.getElementById("particulas"), { maximo: 70 });
   focoDeLuz(document.querySelectorAll(".tarjeta"));
   ondas();
   document.querySelectorAll(".panel .tarjeta").forEach((t, i) => { t.style.animationDelay = `${i * 70}ms`; });
   conectarOjos();
-  pintar();
+  await pintar();
   vigilarSesion();
 }
 
@@ -41,9 +42,10 @@ function saludoPorHora() {
   return h < 6 ? "Buenas noches" : h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches";
 }
 
-function pintar() {
-  const d = auth.datosUsuario();
-  const s = auth.sesionActual();
+async function pintar() {
+  const [d, s] = await Promise.all([auth.datosUsuario(), auth.sesionActual()]);
+  if (!s) return irAlLogin("expirada");
+  datos = d;
   id("saludo").textContent = `${saludoPorHora()}, ${d.nombre.split(" ")[0]}`;
   id("subtitulo").textContent = d.accesoAnterior
     ? `Tu último acceso fue el ${formatearFecha(d.accesoAnterior)}.`
@@ -75,10 +77,6 @@ function pintar() {
     acciones.append(boton("Activar verificación en dos pasos", "boton boton-primario boton-chico", empezar2fa));
   }
 
-  const insigniaCod = id("insignia-codigos");
-  insigniaCod.textContent = `${d.codigosRestantes} de 8 disponibles`;
-  insigniaCod.className = `insignia ${d.codigosRestantes >= 3 ? "insignia-ok" : "insignia-no"}`;
-
   pintarPuntaje(d);
   pintarActividad(d.historial);
 }
@@ -97,7 +95,7 @@ function pintarPuntaje(d) {
   const criterios = [
     [true, 40, "Contraseña segura y cifrada"],
     [d.tiene2fa, 35, "Verificación en dos pasos"],
-    [d.codigosRestantes >= 3, 15, "Códigos de recuperación disponibles"],
+    [d.correoConfirmado, 15, "Correo confirmado"],
     [dias < 180, 10, "Contraseña cambiada en los últimos 6 meses"],
   ];
   const total = criterios.reduce((s, [ok, p]) => s + (ok ? p : 0), 0);
@@ -144,13 +142,13 @@ function vigilarSesion() {
   }, irAlLogin);
 }
 
-id("salir").addEventListener("click", () => {
-  auth.cerrarSesion();
+id("salir").addEventListener("click", async () => {
+  await auth.cerrarSesion();
   irAlLogin("salida");
 });
 
-id("cerrar-todas").addEventListener("click", () => {
-  auth.cerrarTodasLasSesiones();
+id("cerrar-todas").addEventListener("click", async () => {
+  await auth.cerrarTodasLasSesiones();
   irAlLogin("todas");
 });
 
@@ -188,11 +186,16 @@ function pedirPassword({ titulo, texto, textoBoton = "Confirmar", peligro = fals
 
 // ---------- Verificación en dos pasos ----------
 let claveEnCurso = null;
+let factorEnCurso = null;
 const otp2fa = conectarOtp(id("2fa-otp"), () => id("2fa-form").requestSubmit());
 
-function empezar2fa() {
-  const { clave, uri } = auth.prepararTotp();
+async function empezar2fa() {
+  let datosTotp;
+  try { datosTotp = await auth.prepararTotp(); } catch (err) { return toast(err.message); }
+  const { factorId, clave, uri, qr } = datosTotp;
   claveEnCurso = clave;
+  factorEnCurso = factorId;
+  id("2fa-qr").src = qr;
   id("2fa-clave").textContent = clave.match(/.{1,4}/g).join(" ");
   id("2fa-enlace").href = uri;
   id("2fa-config").hidden = false;
@@ -201,21 +204,23 @@ function empezar2fa() {
   otp2fa.limpiar();
 }
 
-function cancelar2fa() {
+async function cancelar2fa(quitarFactor = true) {
+  if (quitarFactor) await auth.cancelarTotp(factorEnCurso);
   claveEnCurso = null;
+  factorEnCurso = null;
   id("2fa-config").hidden = true;
   pintar();
 }
 
 id("2fa-copiar").addEventListener("click", (e) => copiar(claveEnCurso, e.currentTarget));
-id("2fa-cancelar").addEventListener("click", cancelar2fa);
+id("2fa-cancelar").addEventListener("click", () => cancelar2fa());
 id("2fa-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const codigo = otp2fa.valor();
   if (codigo.length !== 6) return mostrarAviso(id("2fa-aviso"), "error", "Escribe los 6 dígitos.");
   try {
-    await conCarga(id("2fa-confirmar"), () => auth.confirmarTotp(claveEnCurso, codigo));
-    cancelar2fa();
+    await conCarga(id("2fa-confirmar"), () => auth.confirmarTotp(factorEnCurso, codigo));
+    await cancelar2fa(false);
     toast("✓ Verificación en dos pasos activada");
   } catch (err) {
     otp2fa.sacudir();
@@ -232,47 +237,14 @@ function desactivar2fa() {
     peligro: true,
     accion: async (pw) => {
       await auth.desactivarTotp(pw);
-      pintar();
+      await pintar();
       toast("Verificación en dos pasos desactivada");
     },
   });
 }
 
-// ---------- Códigos de recuperación ----------
-let codigosMostrados = [];
-id("codigos-regenerar").addEventListener("click", () =>
-  pedirPassword({
-    titulo: "Generar códigos nuevos",
-    texto: "Los códigos anteriores dejarán de funcionar.",
-    textoBoton: "Generar",
-    accion: async (pw) => {
-      codigosMostrados = await auth.regenerarCodigos(pw);
-      pintarCodigos(id("codigos-lista"), codigosMostrados);
-      id("codigos-nuevos").hidden = false;
-      pintar();
-      toast("✓ Códigos nuevos generados. Guárdalos ahora.");
-    },
-  })
-);
-id("codigos-copiar").addEventListener("click", (e) => copiar(codigosMostrados.join("\n"), e.currentTarget));
-id("codigos-descargar").addEventListener("click", () =>
-  descargarTexto("sistemon-codigos-recuperacion.txt", textoCodigos(codigosMostrados, auth.datosUsuario().email))
-);
-id("codigos-ocultar").addEventListener("click", () => {
-  codigosMostrados = [];
-  id("codigos-lista").replaceChildren();
-  id("codigos-nuevos").hidden = true;
-});
-
 // ---------- Cambiar contraseña ----------
-const fuerzaNueva = conectarMedidor(id("password-nueva"), id("password-medidor"), () => {
-  try {
-    const d = auth.datosUsuario();
-    return [d.nombre, d.email];
-  } catch {
-    return [];
-  }
-});
+const fuerzaNueva = conectarMedidor(id("password-nueva"), id("password-medidor"), () => (datos ? [datos.nombre, datos.email] : []));
 id("form-password").addEventListener("submit", async (e) => {
   e.preventDefault();
   const av = id("password-aviso");
@@ -285,7 +257,7 @@ id("form-password").addEventListener("submit", async (e) => {
     e.target.reset();
     id("password-nueva").dispatchEvent(new Event("input"));
     mostrarAviso(av, "ok", "Contraseña actualizada. Las demás sesiones se han cerrado.");
-    pintar();
+    await pintar();
   } catch (err) {
     mostrarAviso(av, "error", err.message);
   }
@@ -295,7 +267,7 @@ id("form-password").addEventListener("submit", async (e) => {
 id("eliminar").addEventListener("click", () =>
   pedirPassword({
     titulo: "Eliminar cuenta",
-    texto: "Se borrarán tu cuenta y su actividad. Esta acción no se puede deshacer.",
+    texto: "Se borrarán tu cuenta, su actividad y tus correos guardados. Esta acción no se puede deshacer.",
     textoBoton: "Eliminar definitivamente",
     peligro: true,
     confirmarEliminar: true,
