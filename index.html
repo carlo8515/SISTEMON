@@ -5,77 +5,140 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0b1020">
-  <title>Inicio · SISTEMON</title>
+  <title>Panel de control · SISTEMON</title>
   <link rel="stylesheet" href="css/auth.css">
 </head>
-<body class="verificando">
+<body class="verificando con-lateral">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-correo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
     <symbol id="i-usuario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-usuarios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
     <symbol id="i-escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
     <symbol id="i-lista" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
     <symbol id="i-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-inicio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+    <symbol id="i-buscar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-salir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></symbol>
+    <symbol id="i-mas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-rayo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   </svg>
 
   <canvas class="fondo-particulas" id="particulas" aria-hidden="true"></canvas>
 
-  <header class="barra-superior">
+  <!-- Barra lateral -->
+  <aside class="lateral" id="lateral">
     <a class="marca" href="index.html"><span class="marca-logo" aria-hidden="true">S</span> SISTEMON</a>
-    <nav class="navegacion" aria-label="Principal">
-      <a href="index.html" aria-current="page">Inicio</a>
-      <a href="correos.html">Correos</a>
-      <a href="panel.html">Mi cuenta</a>
+    <p class="lateral-titulo">General</p>
+    <nav class="lateral-nav" aria-label="Principal">
+      <a href="index.html" aria-current="page"><svg><use href="#i-inicio"/></svg> Panel de control</a>
+      <a href="correos.html"><svg><use href="#i-correo"/></svg> Correos <span class="contador-nav" id="nav-correos"></span></a>
     </nav>
-    <div class="usuario-mini">
-      <span class="reloj" id="reloj-mini" title="Tiempo hasta que caduque la sesión"></span>
-      <span class="avatar" id="avatar" aria-hidden="true"></span>
-      <button type="button" class="boton boton-chico" id="salir">Cerrar sesión</button>
-    </div>
-  </header>
-
-  <main class="panel">
-    <section class="portada">
-      <p class="etiqueta-portada"><span class="pulso"></span> Sesión activa</p>
-      <h1 id="saludo">Hola</h1>
-      <p id="subtitulo">Tu sistema de ayuda para hacerlo todo fácil.</p>
-      <p class="hora-grande" id="hora" aria-live="off"></p>
-      <p class="fecha-larga" id="fecha"></p>
-    </section>
-
-    <div class="rejilla accesos">
-      <a class="tarjeta acceso destacado" href="correos.html">
-        <span class="icono-grande"><svg><use href="#i-correo"/></svg></span>
-        <h2>Enviar correo</h2>
-        <p>Escribe con plantillas, guarda borradores y envía con Gmail, Outlook o tu app de correo.</p>
-        <span class="ir">Escribir <svg><use href="#i-flecha"/></svg></span>
-      </a>
-      <a class="tarjeta acceso" href="panel.html">
-        <span class="icono-grande"><svg><use href="#i-usuario"/></svg></span>
-        <h2>Mi cuenta</h2>
-        <p>Tus datos, la sesión actual y el cambio de contraseña.</p>
-        <span class="ir">Abrir <svg><use href="#i-flecha"/></svg></span>
-      </a>
-      <a class="tarjeta acceso" href="panel.html#seguridad">
-        <span class="icono-grande"><svg><use href="#i-escudo"/></svg></span>
-        <h2>Seguridad</h2>
-        <p id="resumen-seguridad">Verificación en dos pasos y códigos de recuperación.</p>
-        <span class="ir">Abrir <svg><use href="#i-flecha"/></svg></span>
-      </a>
-      <a class="tarjeta acceso" href="panel.html#actividad">
-        <span class="icono-grande"><svg><use href="#i-lista"/></svg></span>
-        <h2>Actividad</h2>
-        <p id="resumen-actividad">Inicios de sesión y cambios recientes en tu cuenta.</p>
-        <span class="ir">Abrir <svg><use href="#i-flecha"/></svg></span>
-      </a>
-      <div class="tarjeta acceso">
-        <span class="icono-grande"><svg><use href="#i-reloj"/></svg></span>
-        <h2>Tu sesión</h2>
-        <p id="resumen-sesion"></p>
-        <div class="progreso"><span id="sesion-barra"></span></div>
+    <p class="lateral-titulo">Cuenta</p>
+    <nav class="lateral-nav" aria-label="Cuenta">
+      <a href="panel.html"><svg><use href="#i-usuario"/></svg> Mi cuenta</a>
+      <a href="panel.html#seguridad"><svg><use href="#i-escudo"/></svg> Seguridad <span class="punto-estado" id="nav-seguridad"></span></a>
+      <a href="panel.html#actividad"><svg><use href="#i-lista"/></svg> Actividad</a>
+    </nav>
+    <div class="lateral-pie">
+      <div class="estado-nube"><span class="pulso"></span> Conectado a la nube</div>
+      <div class="sesion-mini">
+        <span class="avatar" id="avatar" aria-hidden="true"></span>
+        <div><strong id="lateral-nombre">—</strong><small id="lateral-email"></small></div>
+        <button type="button" class="boton-icono" id="salir" title="Cerrar sesión" aria-label="Cerrar sesión"><svg><use href="#i-salir"/></svg></button>
       </div>
     </div>
+  </aside>
+  <div class="velo" id="velo" hidden></div>
+
+  <main class="tablero">
+    <!-- Cabecera -->
+    <header class="tablero-cabecera">
+      <button type="button" class="boton-icono solo-movil" id="abrir-menu" aria-label="Abrir menú"><svg><use href="#i-menu"/></svg></button>
+      <div>
+        <p class="migas">SISTEMON / Panel de control</p>
+        <h1 id="saludo">Hola</h1>
+        <p class="sub" id="subtitulo">Tu sistema de ayuda para hacerlo todo fácil.</p>
+      </div>
+      <div class="cabecera-derecha">
+        <button type="button" class="buscador" id="abrir-paleta"><svg><use href="#i-buscar"/></svg><span>Buscar o ir a…</span><kbd>Ctrl K</kbd></button>
+        <div class="reloj-cabecera"><strong id="hora"></strong><small id="fecha"></small></div>
+      </div>
+    </header>
+
+    <!-- Métricas -->
+    <section class="kpis" aria-label="Resumen">
+      <article class="tarjeta kpi">
+        <div class="kpi-cabeza"><span class="kpi-icono azul"><svg><use href="#i-correo"/></svg></span><span class="tendencia" id="kpi-correos-tend"></span></div>
+        <strong class="kpi-valor" id="kpi-correos">0</strong>
+        <span class="kpi-nombre">Correos enviados</span>
+        <svg class="mini-grafica" id="kpi-correos-linea" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </article>
+      <article class="tarjeta kpi">
+        <div class="kpi-cabeza"><span class="kpi-icono violeta"><svg><use href="#i-usuarios"/></svg></span></div>
+        <strong class="kpi-valor" id="kpi-contactos">0</strong>
+        <span class="kpi-nombre">Contactos distintos</span>
+        <small class="kpi-nota" id="kpi-contactos-nota">—</small>
+      </article>
+      <article class="tarjeta kpi">
+        <div class="kpi-cabeza"><span class="kpi-icono verde"><svg><use href="#i-escudo"/></svg></span><span class="insignia" id="kpi-seg-insignia"></span></div>
+        <strong class="kpi-valor"><span id="kpi-seguridad">0</span><small>/100</small></strong>
+        <span class="kpi-nombre">Nivel de seguridad</span>
+        <div class="progreso"><span id="kpi-seguridad-barra"></span></div>
+      </article>
+      <article class="tarjeta kpi">
+        <div class="kpi-cabeza"><span class="kpi-icono ambar"><svg><use href="#i-reloj"/></svg></span><span class="insignia" id="kpi-sesion-tipo"></span></div>
+        <strong class="kpi-valor kpi-tiempo" id="kpi-sesion">--:--</strong>
+        <span class="kpi-nombre" id="kpi-sesion-nombre">Tiempo de sesión</span>
+        <div class="progreso"><span id="sesion-barra"></span></div>
+      </article>
+    </section>
+
+    <!-- Gráfica + acciones -->
+    <section class="fila-tablero">
+      <article class="tarjeta grafica-tarjeta">
+        <div class="tarjeta-cabeza">
+          <div><h2>Correos enviados</h2><p class="sub" id="grafica-resumen">Últimos 14 días</p></div>
+          <div class="segmentos" role="tablist" aria-label="Periodo">
+            <button type="button" role="tab" data-dias="7">7 días</button>
+            <button type="button" role="tab" data-dias="14" aria-selected="true">14 días</button>
+            <button type="button" role="tab" data-dias="30">30 días</button>
+          </div>
+        </div>
+        <div class="grafica" id="grafica"></div>
+      </article>
+
+      <article class="tarjeta">
+        <div class="tarjeta-cabeza"><h2>Acciones rápidas</h2></div>
+        <div class="acciones-rapidas">
+          <a class="accion-rapida destacada" href="correos.html"><span><svg><use href="#i-mas"/></svg></span><div><strong>Nuevo correo</strong><small>Con plantillas y borrador</small></div></a>
+          <a class="accion-rapida" href="panel.html#seguridad" id="accion-2fa"><span><svg><use href="#i-escudo"/></svg></span><div><strong>Proteger cuenta</strong><small id="accion-2fa-texto">Verificación en dos pasos</small></div></a>
+          <a class="accion-rapida" href="panel.html"><span><svg><use href="#i-usuario"/></svg></span><div><strong>Mi cuenta</strong><small>Datos y contraseña</small></div></a>
+          <button type="button" class="accion-rapida" id="accion-paleta"><span><svg><use href="#i-rayo"/></svg></span><div><strong>Buscador rápido</strong><small>Pulsa Ctrl + K</small></div></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Contactos + actividad -->
+    <section class="fila-tablero">
+      <article class="tarjeta">
+        <div class="tarjeta-cabeza"><h2>Contactos frecuentes</h2><a class="enlace" href="correos.html">Ver correos →</a></div>
+        <ul class="lista-contactos" id="contactos"></ul>
+        <p class="vacio" id="contactos-vacio" hidden>Aún no has enviado correos. Cuando lo hagas, tus contactos aparecerán aquí.</p>
+      </article>
+      <article class="tarjeta">
+        <div class="tarjeta-cabeza"><h2>Actividad reciente</h2><a class="enlace" href="panel.html#actividad">Ver todo →</a></div>
+        <ol class="linea-tiempo" id="actividad"></ol>
+      </article>
+    </section>
   </main>
+
+  <!-- Paleta de comandos -->
+  <dialog class="paleta" id="paleta" aria-label="Buscador rápido">
+    <div class="paleta-busqueda"><svg><use href="#i-buscar"/></svg><input id="paleta-texto" placeholder="Escribe un comando o un correo…" autocomplete="off"><kbd>Esc</kbd></div>
+    <ul class="paleta-lista" id="paleta-lista" role="listbox"></ul>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="js/app.js"></script>
