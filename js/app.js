@@ -1,7 +1,7 @@
 // Panel de control: solo se ve con la sesión iniciada. Datos reales desde Supabase.
 import * as auth from "./auth.js";
 import { formatearTiempo, formatearFecha, vigilarSesion } from "./ui.js";
-import { particulas, focoDeLuz, ondas, contar } from "./efectos.js";
+import { particulas, focoDeLuz, ondas, contar, inclinar, movimientoReducido } from "./efectos.js";
 
 const id = (x) => document.getElementById(x);
 const irAlLogin = (motivo) => location.replace(`login.html${motivo ? `?motivo=${motivo}` : ""}`);
@@ -18,7 +18,11 @@ const iniciales = (t) => t.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((p
 const inicioDia = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
 if (!(await auth.sesionActual())) irAlLogin();
-else await iniciar();
+else {
+  const fin = secuenciaDeArranque();
+  await iniciar();
+  fin();
+}
 
 async function iniciar() {
   const [d, correos] = await Promise.all([
@@ -31,9 +35,13 @@ async function iniciar() {
   particulas(id("particulas"), { maximo: 60 });
   focoDeLuz(document.querySelectorAll(".tarjeta"));
   ondas();
+  document.querySelectorAll(".kpi, .hud .tarjeta").forEach((t) => inclinar(t, 5));
+  luzDelCursor();
 
   pintarCabecera(d);
   pintarKpis(d, enviados);
+  pintarNucleo(d);
+  arrancarConsola(d, enviados);
   const grafica = crearGrafica(id("grafica"), enviados);
   document.querySelectorAll(".segmentos button").forEach((b) =>
     b.addEventListener("click", () => {
@@ -66,7 +74,8 @@ async function iniciar() {
 function pintarCabecera(d) {
   const h = new Date().getHours();
   const saludo = h < 6 ? "Buenas noches" : h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches";
-  id("saludo").textContent = `${saludo}, ${d.nombre.split(" ")[0]} 👋`;
+  id("saludo").textContent = `${saludo}, ${d.nombre.split(" ")[0]}`;
+  id("saludo").dataset.texto = id("saludo").textContent;
   id("subtitulo").textContent = d.accesoAnterior
     ? `Tu último acceso fue el ${formatearFecha(d.accesoAnterior)}. Aquí tienes tu resumen.`
     : "Es tu primer acceso. ¡Bienvenido a SISTEMON!";
@@ -322,4 +331,127 @@ function conectarMenuMovil() {
   const cambiar = (abrir) => { lateral.classList.toggle("abierta", abrir); velo.hidden = !abrir; };
   id("abrir-menu").addEventListener("click", () => cambiar(true));
   velo.addEventListener("click", () => cambiar(false));
+}
+
+// ---------- Secuencia de arranque (una vez por sesión del navegador) ----------
+function secuenciaDeArranque() {
+  const caja = id("arranque");
+  if (movimientoReducido || sessionStorage.getItem("sistemon.arranque")) return () => {};
+  sessionStorage.setItem("sistemon.arranque", "1");
+  caja.hidden = false;
+  const LINEAS = [
+    "Iniciando núcleo de SISTEMON",
+    "Estableciendo canal cifrado TLS",
+    "Verificando identidad del usuario",
+    "Conectando con la base de datos en la nube",
+    "Sincronizando correos y contactos",
+    "Calibrando panel holográfico",
+  ];
+  let i = 0, listo = false, terminado = false;
+  const cerrar = () => {
+    if (terminado) return;
+    terminado = true;
+    id("arranque-progreso").style.width = "100%";
+    setTimeout(() => caja.classList.add("fuera"), 250);
+    setTimeout(() => { caja.hidden = true; }, 900);
+  };
+  const tic = setInterval(() => {
+    if (i < LINEAS.length) {
+      const li = document.createElement("li");
+      li.innerHTML = `&gt; ${LINEAS[i]}… <b>OK</b>`;
+      id("arranque-lineas").append(li);
+      i++;
+      id("arranque-progreso").style.width = `${(i / LINEAS.length) * 92}%`;
+    } else if (listo) { clearInterval(tic); cerrar(); }
+  }, 260);
+  addEventListener("keydown", () => { clearInterval(tic); cerrar(); }, { once: true });
+  caja.addEventListener("click", () => { clearInterval(tic); cerrar(); });
+  return () => { listo = true; };
+}
+
+// ---------- Luz que sigue al cursor ----------
+function luzDelCursor() {
+  const luz = id("holo-cursor");
+  if (matchMedia("(pointer: coarse)").matches) { luz.hidden = true; return; }
+  addEventListener("pointermove", (e) => { luz.style.left = `${e.clientX}px`; luz.style.top = `${e.clientY}px`; }, { passive: true });
+}
+
+// ---------- Núcleo ----------
+function pintarNucleo(d) {
+  const p = puntaje(d);
+  setTimeout(() => { id("nucleo-arco").style.strokeDashoffset = String(653 * (1 - p / 100)); }, 200);
+  contar(id("nucleo-valor"), p, 1600);
+  id("tel-2fa").textContent = d.tiene2fa ? "ACTIVA" : "INACTIVA";
+  id("tel-2fa").style.color = d.tiene2fa ? "#6ee7b7" : "#fcd34d";
+}
+
+// ---------- Consola del sistema en vivo ----------
+function arrancarConsola(d, enviados) {
+  const consola = id("consola");
+  const cola = [];
+  let ocupada = false;
+  const hora = () => new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+  function escribir(tag, texto) {
+    cola.push([tag, texto]);
+    if (!ocupada) siguiente();
+  }
+  function siguiente() {
+    const item = cola.shift();
+    if (!item) { ocupada = false; return; }
+    ocupada = true;
+    const [tag, texto] = item;
+    const li = document.createElement("li");
+    li.className = "escribiendo";
+    const t = document.createElement("time"); t.textContent = hora();
+    const g = document.createElement("span"); g.className = `tag t-${tag}`; g.textContent = `[${tag.toUpperCase()}]`;
+    const x = document.createElement("span"); x.className = "txt";
+    li.append(t, g, x);
+    consola.append(li);
+    while (consola.children.length > 9) consola.firstElementChild.remove();
+    let n = 0;
+    const paso = movimientoReducido ? texto.length : 2;
+    const tic = setInterval(() => {
+      n += paso;
+      x.textContent = texto.slice(0, n);
+      if (n >= texto.length) { clearInterval(tic); li.classList.remove("escribiendo"); setTimeout(siguiente, 250); }
+    }, 18);
+  }
+
+  // Diagnóstico inicial con datos reales
+  const hoy = inicioDia(Date.now());
+  const deHoy = enviados.filter((c) => c.fecha >= hoy).length;
+  const cuenta = {};
+  for (const c of enviados) for (const dir of c.para) cuenta[dir] = (cuenta[dir] || 0) + 1;
+  const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0];
+  escribir("ok", `Identidad verificada: ${d.email}`);
+  escribir("ok", `Sincronizados ${enviados.length} correos desde la nube`);
+  escribir("info", `Hoy has enviado ${deHoy} correo${deHoy === 1 ? "" : "s"}`);
+  escribir(d.tiene2fa ? "ok" : "aviso", d.tiene2fa ? "Verificación en dos pasos: activa" : "Verificación en dos pasos desactivada: actívala en Seguridad");
+  if (top) escribir("ia", `Sugerencia: tu contacto más frecuente es ${top[0]}`);
+  else escribir("ia", "Sugerencia: pulsa N o Ctrl+K para escribir tu primer correo");
+
+  // Telemetría: latencia real con la base de datos
+  const medir = async () => {
+    const t0 = performance.now();
+    const { error } = await auth.sb.from("perfiles").select("id").limit(1);
+    const ms = Math.round(performance.now() - t0);
+    id("tel-latencia").textContent = error ? "sin conexión" : `${ms} ms`;
+    id("tel-latencia").style.color = error ? "#fca5a5" : ms < 250 ? "#6ee7b7" : "#fcd34d";
+    return error ? null : ms;
+  };
+  medir().then((ms) => escribir(ms == null ? "aviso" : "info", ms == null ? "No hay conexión con la nube" : `Enlace con la nube estable · ${ms} ms`));
+  const MENSAJES = [
+    async () => { const ms = await medir(); return ms == null ? ["aviso", "Conexión perdida, reintentando…"] : ["info", `Ping a la base de datos: ${ms} ms`]; },
+    async () => ["ok", "Reglas de seguridad RLS: cada usuario solo ve sus datos"],
+    async () => { const s = await auth.sesionActual(); return s ? ["info", `Sesión ${s.recordar ? "recordada" : "temporal"} · caduca en ${formatearTiempo(s.limite - Date.now())}`] : ["aviso", "Sesión caducada"]; },
+    async () => ["ok", "Copia en la nube al día"],
+    async () => ["ia", d.tiene2fa ? "Sistema óptimo. Todo en orden." : "Recomendación: activa la verificación en dos pasos (+35 puntos)"],
+  ];
+  let k = 0;
+  setInterval(async () => {
+    if (document.hidden) return;
+    const [tag, txt] = await MENSAJES[k++ % MENSAJES.length]();
+    escribir(tag, txt);
+  }, 6000);
 }

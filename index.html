@@ -8,7 +8,7 @@
   <title>Panel de control · SISTEMON</title>
   <link rel="stylesheet" href="css/auth.css">
 </head>
-<body class="verificando con-lateral">
+<body class="verificando con-lateral futurista">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-correo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
     <symbol id="i-usuario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
@@ -25,6 +25,20 @@
     <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   </svg>
 
+  <!-- Secuencia de arranque -->
+  <div class="arranque" id="arranque" hidden>
+    <div class="arranque-caja">
+      <div class="arranque-logo"><span>S</span></div>
+      <p class="arranque-titulo" data-texto="SISTEMON">SISTEMON</p>
+      <ol class="arranque-lineas" id="arranque-lineas"></ol>
+      <div class="arranque-barra"><span id="arranque-progreso"></span></div>
+      <p class="arranque-saltar">Pulsa cualquier tecla para saltar</p>
+    </div>
+  </div>
+
+  <div class="holo-rejilla" aria-hidden="true"></div>
+  <div class="holo-scan" aria-hidden="true"></div>
+  <div class="holo-cursor" id="holo-cursor" aria-hidden="true"></div>
   <canvas class="fondo-particulas" id="particulas" aria-hidden="true"></canvas>
 
   <!-- Barra lateral -->
@@ -58,7 +72,7 @@
       <button type="button" class="boton-icono solo-movil" id="abrir-menu" aria-label="Abrir menú"><svg><use href="#i-menu"/></svg></button>
       <div>
         <p class="migas">SISTEMON / Panel de control</p>
-        <h1 id="saludo">Hola</h1>
+        <h1 id="saludo" class="glitch" data-texto="Hola">Hola</h1>
         <p class="sub" id="subtitulo">Tu sistema de ayuda para hacerlo todo fácil.</p>
       </div>
       <div class="cabecera-derecha">
@@ -66,6 +80,49 @@
         <div class="reloj-cabecera"><strong id="hora"></strong><small id="fecha"></small></div>
       </div>
     </header>
+
+    <!-- HUD: núcleo + consola -->
+    <section class="hud">
+      <article class="tarjeta nucleo-tarjeta">
+        <div class="hud-etiqueta"><span class="pulso"></span> NÚCLEO · ESTADO DEL SISTEMA</div>
+        <div class="nucleo" id="nucleo">
+          <svg viewBox="0 0 300 300" aria-hidden="true">
+            <defs>
+              <linearGradient id="nucleo-deg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#6c8cff"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+              <radialGradient id="nucleo-brillo"><stop offset="0" stop-color="#6c8cff" stop-opacity=".55"/><stop offset="1" stop-color="#6c8cff" stop-opacity="0"/></radialGradient>
+            </defs>
+            <circle cx="150" cy="150" r="95" fill="url(#nucleo-brillo)"/>
+            <g class="anillo-giro lento"><circle cx="150" cy="150" r="140" fill="none" stroke="rgba(108,140,255,.25)" stroke-width="1" stroke-dasharray="2 6"/></g>
+            <g class="anillo-giro inverso"><circle cx="150" cy="150" r="124" fill="none" stroke="rgba(34,211,238,.45)" stroke-width="2" stroke-dasharray="60 18 6 18"/></g>
+            <circle cx="150" cy="150" r="104" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="10"/>
+            <circle id="nucleo-arco" class="nucleo-arco" cx="150" cy="150" r="104" fill="none" stroke="url(#nucleo-deg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="653" stroke-dashoffset="653" transform="rotate(-90 150 150)"/>
+            <g class="anillo-giro rapido"><circle cx="150" cy="150" r="84" fill="none" stroke="rgba(192,132,252,.5)" stroke-width="1.5" stroke-dasharray="4 10"/><circle cx="234" cy="150" r="4" fill="#22d3ee"/></g>
+            <g class="anillo-giro lento"><circle cx="150" cy="10" r="3" fill="#c084fc"/><circle cx="150" cy="290" r="3" fill="#6c8cff"/></g>
+            <g class="radar"><path d="M150 150 L150 46 A104 104 0 0 1 240 98 Z" fill="url(#nucleo-deg)" opacity=".12"/></g>
+          </svg>
+          <div class="nucleo-centro">
+            <strong id="nucleo-valor">0</strong>
+            <span>ÍNDICE DE SEGURIDAD</span>
+          </div>
+        </div>
+        <ul class="telemetria">
+          <li><span>Latencia nube</span><strong id="tel-latencia">— ms</strong></li>
+          <li><span>Cifrado</span><strong>TLS · bcrypt</strong></li>
+          <li><span>2FA</span><strong id="tel-2fa">—</strong></li>
+          <li><span>Región</span><strong>Americas</strong></li>
+        </ul>
+      </article>
+
+      <article class="tarjeta consola-tarjeta">
+        <div class="consola-cabeza">
+          <span class="luces"><i></i><i></i><i></i></span>
+          <span>sistemon@nube:~ — consola del sistema</span>
+          <span class="en-vivo"><span class="pulso"></span> EN VIVO</span>
+        </div>
+        <ol class="consola" id="consola" aria-live="polite"></ol>
+        <div class="ondas-audio" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </article>
+    </section>
 
     <!-- Métricas -->
     <section class="kpis" aria-label="Resumen">
