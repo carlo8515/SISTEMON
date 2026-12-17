@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0b1020">
-  <title>Iniciar sesión · SISTEMON, tu sistema de ayuda</title>
+  <title>Acceso · SISTEMON · Área de Sistemas</title>
   <link rel="stylesheet" href="css/auth.css">
 </head>
-<body class="pagina-login futurista login-pro">
+<body class="pagina-login futurista login-pro login-noc">
   <!-- Iconos -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-correo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
@@ -31,7 +31,7 @@
 
   <!-- Barra de estado superior -->
   <header class="barra-estado" aria-label="Estado del sistema">
-    <span class="be-marca"><span class="pulso"></span> SISTEMON · PORTAL SEGURO</span>
+    <span class="be-marca"><span class="pulso"></span> SISTEMON · ÁREA DE SISTEMAS</span>
     <span class="be-items">
       <span>NUBE <strong id="be-latencia">— ms</strong></span>
       <span>CIFRADO <strong>TLS 1.3</strong></span>
@@ -41,29 +41,54 @@
   </header>
 
   <main class="auth-contenedor">
-    <section class="auth-marca">
-      <div class="marca-fila aparecer" style="--d:0">
-        <span class="logo-orbita"><span class="marca-logo" aria-hidden="true">S</span></span>
-        <span class="marca-nombre">SISTEMON</span>
-        <span class="estado-sistema"><span class="pulso"></span>Sistema operativo</span>
+    <section class="auth-marca noc">
+      <div class="noc-cabeza aparecer" style="--d:0">
+        <span class="marca-logo" aria-hidden="true">S</span>
+        <div>
+          <strong>SISTEMON</strong>
+          <span>Mesa de ayuda · Área de Sistemas</span>
+        </div>
+        <span class="noc-estado" id="noc-estado"><span class="pulso"></span> OPERATIVO</span>
       </div>
 
-      <h1 class="titular aparecer" style="--d:1">
-        <span class="linea-fija">Tu sistema de ayuda</span><span class="linea-escribiendo"><span class="degradado" id="escribiendo">sin complicaciones.</span><span class="cursor" aria-hidden="true"></span></span>
-      </h1>
-      <p class="aparecer" style="--d:2">SISTEMON es tu sistema de ayuda: envío de correos, organización de tareas y todo lo que necesitas en un solo lugar, de forma rápida y sencilla. Y con tu cuenta siempre protegida.</p>
+      <h1 class="noc-titulo aparecer" style="--d:1">Centro de soporte<br><span>del área de Sistemas</span></h1>
+      <p class="noc-desc aparecer" style="--d:2">Herramienta interna para el equipo de Sistemas: comunicaciones, seguimiento de tareas y control de accesos en una sola consola.</p>
 
-      <ul class="ventajas">
-        <li class="aparecer" style="--d:3"><span class="icono"><svg><use href="#i-candado"/></svg></span><div><strong>Cuentas seguras en la nube</strong>Contraseñas cifradas con bcrypt y conexión HTTPS. Entra desde cualquier dispositivo.</div></li>
-        <li class="aparecer" style="--d:4"><span class="icono"><svg><use href="#i-movil"/></svg></span><div><strong>Verificación en dos pasos</strong>Google Authenticator, Microsoft Authenticator y Authy.</div></li>
-        <li class="aparecer" style="--d:5"><span class="icono"><svg><use href="#i-escudo"/></svg></span><div><strong>Protección anti fuerza bruta</strong>El servidor limita los intentos para frenar ataques.</div></li>
-        <li class="aparecer" style="--d:6"><span class="icono"><svg><use href="#i-reloj"/></svg></span><div><strong>Sesiones inteligentes</strong>Caducan por inactividad y se sincronizan entre pestañas.</div></li>
+      <!-- Topología de red en vivo -->
+      <div class="noc-panel aparecer" style="--d:3">
+        <div class="noc-panel-cabeza"><span>TOPOLOGÍA · RED INTERNA</span><span id="noc-uptime">uptime 00:00:00</span></div>
+        <svg class="topologia" viewBox="0 0 460 170" aria-hidden="true">
+          <g class="enlaces">
+            <path id="e1" d="M230 85 L70 35"/><path id="e2" d="M230 85 L70 135"/><path id="e3" d="M230 85 L390 35"/><path id="e4" d="M230 85 L390 135"/><path id="e5" d="M70 35 L70 135"/><path id="e6" d="M390 35 L390 135"/>
+          </g>
+          <g class="paquetes">
+            <circle r="3"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#e1"/></animateMotion></circle>
+            <circle r="3" class="p2"><animateMotion dur="2.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"><mpath href="#e2"/></animateMotion></circle>
+            <circle r="3"><animateMotion dur="1.9s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"><mpath href="#e3"/></animateMotion></circle>
+            <circle r="3" class="p2"><animateMotion dur="2.5s" repeatCount="indefinite"><mpath href="#e4"/></animateMotion></circle>
+            <circle r="2.5" class="p3"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#e5"/></animateMotion></circle>
+            <circle r="2.5" class="p3"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"><mpath href="#e6"/></animateMotion></circle>
+          </g>
+          <g class="nodo central"><circle cx="230" cy="85" r="26"/><circle class="halo" cx="230" cy="85" r="26"/><text x="230" y="89">CORE</text></g>
+          <g class="nodo"><rect x="30" y="18" width="80" height="34" rx="8"/><text x="70" y="39">AUTH</text></g>
+          <g class="nodo"><rect x="30" y="118" width="80" height="34" rx="8"/><text x="70" y="139">CORREO</text></g>
+          <g class="nodo"><rect x="350" y="18" width="80" height="34" rx="8"/><text x="390" y="39">BD</text></g>
+          <g class="nodo"><rect x="350" y="118" width="80" height="34" rx="8"/><text x="390" y="139">TAREAS</text></g>
+        </svg>
+      </div>
+
+      <!-- Estado de servicios -->
+      <ul class="servicios aparecer" style="--d:4">
+        <li><span class="led"></span>Autenticación<strong id="srv-auth">verificando…</strong></li>
+        <li><span class="led"></span>Base de datos<strong>RLS activo</strong></li>
+        <li><span class="led"></span>Correo<strong>operativo</strong></li>
+        <li><span class="led"></span>Cifrado<strong>TLS 1.3</strong></li>
       </ul>
 
-      <div class="cifras aparecer" style="--d:7">
-        <div><strong data-contar="100">0</strong><span>% en la nube</span></div>
-        <div><strong data-contar="2">0</strong><span>pasos de verificación</span></div>
-        <div><strong data-contar="30">0</strong><span>seg. por código</span></div>
+      <!-- Terminal -->
+      <div class="terminal aparecer" style="--d:5" aria-hidden="true">
+        <div class="terminal-cabeza"><i></i><i></i><i></i><span>sistemas@sistemon: ~</span></div>
+        <pre id="terminal"></pre>
       </div>
     </section>
 
@@ -84,8 +109,9 @@
 
       <!-- Entrar -->
       <form id="vista-entrar" class="vista" novalidate>
-        <h2>Bienvenido de nuevo</h2>
-        <p class="sub">Introduce tus credenciales para continuar.</p>
+        <p class="restringido"><svg><use href="#i-candado"/></svg> Acceso restringido · Personal de Sistemas</p>
+        <h2>Iniciar sesión</h2>
+        <p class="sub">Usa tu cuenta corporativa del área de Sistemas.</p>
         <div class="campo">
           <div class="control">
             <svg class="icono-campo"><use href="#i-correo"/></svg>
@@ -257,7 +283,7 @@
     </section>
   </main>
   <footer class="pie-login">
-    <span>© 2026 SISTEMON · Tu sistema de ayuda</span>
+    <span>© 2026 SISTEMON · Uso exclusivo del área de Sistemas</span>
     <span><span class="pulso"></span> Todos los sistemas operativos</span>
   </footer>
   <script type="module" src="js/login.js"></script>

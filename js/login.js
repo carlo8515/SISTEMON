@@ -1,6 +1,6 @@
 import * as auth from "./auth.js";
 import { $$, mostrarAviso, ocultarAviso, conCarga, conectarOjos, conectarMayus, conectarMedidor, conectarOtp } from "./ui.js";
-import { particulas, focoDeLuz, inclinar, ondas, maquinaDeEscribir, contar, movimientoReducido } from "./efectos.js";
+import { particulas, focoDeLuz, inclinar, ondas, movimientoReducido } from "./efectos.js";
 import { PASO_TOTP_MS } from "./cripto.js";
 import { SUPABASE_URL, SUPABASE_CLAVE } from "./config.js";
 
@@ -23,9 +23,11 @@ async function medirNube() {
     const r = await fetch(`${SUPABASE_URL}/auth/v1/health`, { headers: { apikey: SUPABASE_CLAVE }, cache: "no-store" });
     const ms = Math.round(performance.now() - t0);
     id("be-latencia").textContent = r.ok ? `${ms} ms` : "ERROR";
+    estadoServicio("srv-auth", r.ok, r.ok ? `${ms} ms` : "error");
     id("be-latencia").style.color = !r.ok ? "#fca5a5" : ms < 250 ? "#6ee7b7" : "#fcd34d";
   } catch {
     id("be-latencia").textContent = "SIN CONEXIÓN";
+    estadoServicio("srv-auth", false, "sin conexión");
     id("be-latencia").style.color = "#fca5a5";
   }
 }
@@ -37,8 +39,6 @@ if (!matchMedia("(pointer: coarse)").matches) {
 focoDeLuz([id("tarjeta")]);
 inclinar(id("tarjeta"), 3);
 ondas();
-maquinaDeEscribir(id("escribiendo"), ["sin complicaciones.", "para tus correos.", "para tus tareas.", "que ahorra tiempo.", "siempre contigo."]);
-setTimeout(() => $$("[data-contar]").forEach((el) => contar(el, Number(el.dataset.contar), 1600)), 700);
 setInterval(() => {
   const resta = PASO_TOTP_MS - (Date.now() % PASO_TOTP_MS);
   id("otp-barra").style.width = `${(resta / PASO_TOTP_MS) * 100}%`;
@@ -248,3 +248,70 @@ async function arrancar() {
   if (motivo) history.replaceState(null, "", location.pathname);
 }
 arrancar();
+
+// ---------- Centro de control del área de Sistemas ----------
+function estadoServicio(idEl, ok, texto) {
+  const el = id(idEl);
+  el.textContent = texto;
+  el.closest("li").classList.toggle("mal", !ok);
+  const caidos = document.querySelectorAll(".servicios li.mal").length;
+  const estado = id("noc-estado");
+  estado.classList.toggle("mal", caidos > 0);
+  estado.lastChild.textContent = caidos ? " INCIDENCIA" : " OPERATIVO";
+}
+
+// Tiempo en servicio (desde la puesta en marcha de SISTEMON)
+const ARRANQUE = Date.UTC(2026, 11, 11, 12, 0, 0);
+const uptime = () => {
+  const t = Math.floor((Date.now() - ARRANQUE) / 1000);
+  const d = Math.floor(t / 86400), h = Math.floor((t % 86400) / 3600), m = Math.floor((t % 3600) / 60), sg = t % 60;
+  id("noc-uptime").textContent = `uptime ${d}d ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sg).padStart(2, "0")}`;
+};
+uptime();
+setInterval(uptime, 1000);
+
+// Terminal con comandos de diagnóstico (altura fija: nunca mueve la página)
+(function terminal() {
+  const pre = id("terminal");
+  const GUION = [
+    ["cmd", "$ sistemon status --all"],
+    ["ok", "✓ auth      operativo"],
+    ["ok", "✓ database  operativo"],
+    ["ok", "✓ mail      operativo"],
+    ["cmd", "$ sistemon check --tls"],
+    ["ok", "✓ TLS 1.3 · certificado válido"],
+    ["cmd", "$ sistemon policy --rls"],
+    ["ok", "✓ 4 tablas protegidas · acceso por usuario"],
+    ["cmd", "$ sistemon sesiones --activas"],
+    ["dim", "esperando inicio de sesión…"],
+  ];
+  const MAX = 5;
+  const lineas = [];
+  const pintar = () => {
+    pre.replaceChildren(...lineas.slice(-MAX).map(([c, t], i, arr) => {
+      const span = document.createElement("span");
+      span.className = c;
+      span.textContent = t + (i < arr.length - 1 ? "\n" : "");
+      return span;
+    }));
+  };
+  let i = 0;
+  const siguiente = () => {
+    const [clase, texto] = GUION[i % GUION.length];
+    i++;
+    if (movimientoReducido || clase !== "cmd") {
+      lineas.push([clase, texto]);
+      pintar();
+      return setTimeout(siguiente, clase === "cmd" ? 500 : 650);
+    }
+    const linea = [clase, ""];
+    lineas.push(linea);
+    let n = 0;
+    const tic = setInterval(() => {
+      linea[1] = texto.slice(0, ++n) + (n < texto.length ? "▋" : "");
+      pintar();
+      if (n >= texto.length) { clearInterval(tic); setTimeout(siguiente, 400); }
+    }, 45);
+  };
+  siguiente();
+})();

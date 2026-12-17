@@ -913,3 +913,71 @@ kbd { font: 600 0.7rem system-ui; padding: 0.15rem 0.45rem; border-radius: 6px; 
 .login-pro .auth-marca > p { color: #aab4cf; max-width: 46ch; }
 .login-pro .ventajas strong { font-weight: 650; }
 @media (max-width: 860px) { .login-pro .titular { font-size: 1.85rem !important; } }
+
+/* =====================================================================
+   Login del área de Sistemas (login-noc): centro de control + acceso
+   ===================================================================== */
+.login-noc { --verde-noc: #34d399; }
+.login-noc .auth-contenedor { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); max-width: 1240px; gap: 3.5rem; align-items: center; }
+.login-noc .holo-rejilla { opacity: 0.25; }
+.noc { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+.noc-cabeza { display: flex; align-items: center; gap: 0.8rem; }
+.noc-cabeza .marca-logo { width: 42px; height: 42px; border-radius: 11px; font-size: 1.2rem; }
+.noc-cabeza div { display: flex; flex-direction: column; line-height: 1.2; }
+.noc-cabeza strong { letter-spacing: 0.16em; font-size: 0.95rem; }
+.noc-cabeza div span { font-size: 0.78rem; color: var(--suave); }
+.noc-estado { margin-left: auto; display: flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.7rem; border-radius: 99px; font: 700 0.66rem "Cascadia Code", Consolas, monospace; letter-spacing: 0.14em; color: #6ee7b7; background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.3); }
+.noc-estado.mal { color: #fcd34d; background: rgba(251, 191, 36, 0.08); border-color: rgba(251, 191, 36, 0.3); }
+.noc-titulo { margin: 0.4rem 0 0; font-size: clamp(2rem, 3.2vw, 2.8rem); line-height: 1.1; letter-spacing: -0.025em; font-weight: 800; }
+.noc-titulo span { background: linear-gradient(90deg, #a5f3fc, #8fa6ff 55%, #c4a8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.noc-desc { margin: 0; color: #aab4cf; max-width: 52ch; font-size: 0.95rem; }
+
+.noc-panel, .terminal, .servicios { border: 1px solid rgba(108, 140, 255, 0.18); background: rgba(10, 15, 32, 0.7); backdrop-filter: blur(10px); border-radius: 14px; }
+.noc-panel { padding: 0.8rem 1rem 0.6rem; }
+.noc-panel-cabeza { display: flex; justify-content: space-between; font: 700 0.64rem "Cascadia Code", Consolas, monospace; letter-spacing: 0.14em; color: #7c88aa; margin-bottom: 0.3rem; }
+#noc-uptime { color: #a5f3fc; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
+.topologia { width: 100%; height: auto; display: block; }
+.topologia .enlaces path { stroke: rgba(108, 140, 255, 0.35); stroke-width: 1.5; fill: none; stroke-dasharray: 4 5; animation: fluir 1.2s linear infinite; }
+@keyframes fluir { to { stroke-dashoffset: -18; } }
+.topologia .paquetes circle { fill: #22d3ee; filter: drop-shadow(0 0 4px #22d3ee); }
+.topologia .paquetes .p2 { fill: #c084fc; filter: drop-shadow(0 0 4px #c084fc); }
+.topologia .paquetes .p3 { fill: #34d399; filter: drop-shadow(0 0 4px #34d399); }
+.topologia .nodo rect { fill: #111833; stroke: rgba(34, 211, 238, 0.5); stroke-width: 1.2; }
+.topologia .nodo text { fill: #cfe7ff; font: 700 10px "Cascadia Code", Consolas, monospace; letter-spacing: 0.12em; text-anchor: middle; }
+.topologia .central circle { fill: #1b2552; stroke: #8fa6ff; stroke-width: 1.5; }
+.topologia .central .halo { fill: none; stroke: #8fa6ff; transform-origin: 230px 85px; animation: halo 2.4s ease-out infinite; }
+@keyframes halo { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.9); opacity: 0; } }
+
+.servicios { list-style: none; margin: 0; padding: 0.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; }
+.servicios li { display: flex; align-items: center; gap: 0.55rem; padding: 0.5rem 0.65rem; border-radius: 9px; font-size: 0.82rem; color: #cbd5f5; background: rgba(255, 255, 255, 0.025); }
+.servicios strong { margin-left: auto; font: 600 0.72rem "Cascadia Code", Consolas, monospace; color: #6ee7b7; }
+.led { width: 8px; height: 8px; border-radius: 50%; background: var(--verde-noc); box-shadow: 0 0 8px var(--verde-noc); flex: none; animation: led 2s ease-in-out infinite; }
+.servicios li.mal .led { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; } .servicios li.mal strong { color: #fcd34d; }
+@keyframes led { 50% { opacity: 0.45; } }
+
+.terminal { overflow: hidden; }
+.terminal-cabeza { display: flex; align-items: center; gap: 6px; padding: 0.5rem 0.8rem; border-bottom: 1px solid rgba(108, 140, 255, 0.14); font: 600 0.68rem "Cascadia Code", Consolas, monospace; color: #7c88aa; }
+.terminal-cabeza i { width: 9px; height: 9px; border-radius: 50%; background: #f87171; } .terminal-cabeza i:nth-child(2) { background: #fbbf24; } .terminal-cabeza i:nth-child(3) { background: #34d399; }
+.terminal-cabeza span { margin-left: 0.5rem; }
+#terminal { margin: 0; padding: 0.7rem 0.9rem; height: 7.6em; overflow: hidden; font: 0.76rem/1.5 "Cascadia Code", Consolas, monospace; color: #b8c4e6; white-space: pre; }
+#terminal .cmd { color: #a5f3fc; } #terminal .ok { color: #34d399; } #terminal .dim { color: #5b6688; }
+
+/* Tarjeta de acceso más corporativa */
+.login-noc .auth-tarjeta { max-width: 420px; }
+.login-noc .tarjeta-hud { display: none; }
+.restringido { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; padding: 0.55rem 0.75rem; border-radius: 9px; font-size: 0.78rem; font-weight: 600; color: #fcd34d; background: rgba(251, 191, 36, 0.07); border: 1px solid rgba(251, 191, 36, 0.25); }
+.restringido svg { width: 14px; height: 14px; flex: none; }
+.login-noc .vista h2 { font-size: 1.5rem; }
+
+@media (max-width: 980px) {
+  .login-noc .auth-contenedor { grid-template-columns: 1fr; gap: 1.5rem; }
+  .login-noc .noc { order: 2; }
+  .login-noc .auth-tarjeta { order: 1; justify-self: center; }
+}
+@media (max-width: 520px) { .servicios { grid-template-columns: 1fr; } .noc-titulo { font-size: 1.7rem; } }
+@media (prefers-reduced-motion: reduce) { .topologia .paquetes { display: none; } }
+.login-noc .auth-contenedor { padding-top: 4rem; }
+.login-noc .noc { gap: 0.9rem; }
+.topologia { max-height: 150px; }
+@media (max-height: 860px) and (min-width: 981px) { .login-noc .noc-desc { display: none; } .login-noc .noc-titulo { font-size: 2.1rem; } }
+@media (max-height: 800px) and (min-width: 981px) { .login-noc .terminal { display: none; } }
