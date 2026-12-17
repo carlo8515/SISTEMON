@@ -8,7 +8,7 @@
   <title>Acceso · SISTEMON · Área de Sistemas</title>
   <link rel="stylesheet" href="css/auth.css">
 </head>
-<body class="pagina-login futurista login-pro login-noc">
+<body class="pagina-login login-corp">
   <!-- Iconos -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-correo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
@@ -24,81 +24,31 @@
     <symbol id="i-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   </svg>
 
-  <div class="holo-rejilla" aria-hidden="true"></div>
-  <div class="holo-scan" aria-hidden="true"></div>
-  <div class="holo-cursor" id="holo-cursor" aria-hidden="true"></div>
-  <canvas class="fondo-particulas" id="particulas" aria-hidden="true"></canvas>
-
-  <!-- Barra de estado superior -->
-  <header class="barra-estado" aria-label="Estado del sistema">
-    <span class="be-marca"><span class="pulso"></span> SISTEMON · ÁREA DE SISTEMAS</span>
-    <span class="be-items">
-      <span>NUBE <strong id="be-latencia">— ms</strong></span>
-      <span>CIFRADO <strong>TLS 1.3</strong></span>
-      <span>REGIÓN <strong>AMERICAS</strong></span>
-      <span class="be-hora" id="be-hora">--:--:--</span>
-    </span>
-  </header>
-
-  <main class="auth-contenedor">
-    <section class="auth-marca noc">
-      <div class="noc-cabeza aparecer" style="--d:0">
-        <span class="marca-logo" aria-hidden="true">S</span>
-        <div>
-          <strong>SISTEMON</strong>
-          <span>Mesa de ayuda · Área de Sistemas</span>
-        </div>
-        <span class="noc-estado" id="noc-estado"><span class="pulso"></span> OPERATIVO</span>
+  <main class="auth-contenedor corp">
+    <aside class="corp-lado">
+      <div class="corp-marca">
+        <span class="corp-logo" aria-hidden="true">S</span>
+        <span>SISTEMON</span>
       </div>
 
-      <h1 class="noc-titulo aparecer" style="--d:1">Centro de soporte<br><span>del área de Sistemas</span></h1>
-      <p class="noc-desc aparecer" style="--d:2">Herramienta interna para el equipo de Sistemas: comunicaciones, seguimiento de tareas y control de accesos en una sola consola.</p>
-
-      <!-- Topología de red en vivo -->
-      <div class="noc-panel aparecer" style="--d:3">
-        <div class="noc-panel-cabeza"><span>TOPOLOGÍA · RED INTERNA</span><span id="noc-uptime">uptime 00:00:00</span></div>
-        <svg class="topologia" viewBox="0 0 460 170" aria-hidden="true">
-          <g class="enlaces">
-            <path id="e1" d="M230 85 L70 35"/><path id="e2" d="M230 85 L70 135"/><path id="e3" d="M230 85 L390 35"/><path id="e4" d="M230 85 L390 135"/><path id="e5" d="M70 35 L70 135"/><path id="e6" d="M390 35 L390 135"/>
-          </g>
-          <g class="paquetes">
-            <circle r="3"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#e1"/></animateMotion></circle>
-            <circle r="3" class="p2"><animateMotion dur="2.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"><mpath href="#e2"/></animateMotion></circle>
-            <circle r="3"><animateMotion dur="1.9s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"><mpath href="#e3"/></animateMotion></circle>
-            <circle r="3" class="p2"><animateMotion dur="2.5s" repeatCount="indefinite"><mpath href="#e4"/></animateMotion></circle>
-            <circle r="2.5" class="p3"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#e5"/></animateMotion></circle>
-            <circle r="2.5" class="p3"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"><mpath href="#e6"/></animateMotion></circle>
-          </g>
-          <g class="nodo central"><circle cx="230" cy="85" r="26"/><circle class="halo" cx="230" cy="85" r="26"/><text x="230" y="89">CORE</text></g>
-          <g class="nodo"><rect x="30" y="18" width="80" height="34" rx="8"/><text x="70" y="39">AUTH</text></g>
-          <g class="nodo"><rect x="30" y="118" width="80" height="34" rx="8"/><text x="70" y="139">CORREO</text></g>
-          <g class="nodo"><rect x="350" y="18" width="80" height="34" rx="8"/><text x="390" y="39">BD</text></g>
-          <g class="nodo"><rect x="350" y="118" width="80" height="34" rx="8"/><text x="390" y="139">TAREAS</text></g>
-        </svg>
+      <div class="corp-mensaje">
+        <p class="corp-eyebrow">Mesa de ayuda · Área de Sistemas</p>
+        <h1>El espacio de trabajo del equipo de Sistemas.</h1>
+        <p>Comunicaciones, seguimiento de tareas y control de accesos en una sola herramienta interna.</p>
+        <ul class="corp-puntos">
+          <li><span><svg><use href="#i-correo"/></svg></span><div><strong>Comunicaciones</strong>Correos con plantillas, borradores e historial.</div></li>
+          <li><span><svg><use href="#i-escudo"/></svg></span><div><strong>Acceso protegido</strong>Verificación en dos pasos y datos aislados por usuario.</div></li>
+          <li><span><svg><use href="#i-reloj"/></svg></span><div><strong>Disponible siempre</strong>En la nube, desde cualquier equipo de la empresa.</div></li>
+        </ul>
       </div>
 
-      <!-- Estado de servicios -->
-      <ul class="servicios aparecer" style="--d:4">
-        <li><span class="led"></span>Autenticación<strong id="srv-auth">verificando…</strong></li>
-        <li><span class="led"></span>Base de datos<strong>RLS activo</strong></li>
-        <li><span class="led"></span>Correo<strong>operativo</strong></li>
-        <li><span class="led"></span>Cifrado<strong>TLS 1.3</strong></li>
-      </ul>
-
-      <!-- Terminal -->
-      <div class="terminal aparecer" style="--d:5" aria-hidden="true">
-        <div class="terminal-cabeza"><i></i><i></i><i></i><span>sistemas@sistemon: ~</span></div>
-        <pre id="terminal"></pre>
+      <div class="corp-pie">
+        <span class="corp-estado"><span class="corp-punto"></span> Servicio operativo</span>
+        <span>© 2026 SISTEMON · Uso interno</span>
       </div>
-    </section>
+    </aside>
 
     <section class="tarjeta auth-tarjeta" id="tarjeta">
-      <span class="esquinas" aria-hidden="true"></span>
-      <span class="escaner" aria-hidden="true"></span>
-      <div class="tarjeta-hud">
-        <span><svg><use href="#i-candado"/></svg> ACCESO SEGURO</span>
-        <span class="chip-cifrado">ID · <span id="id-sesion">------</span></span>
-      </div>
       <div class="pestanas" role="tablist" id="pestanas" data-activa="entrar">
         <span class="indicador" aria-hidden="true"></span>
         <button type="button" role="tab" id="tab-entrar" aria-selected="true" aria-controls="vista-entrar">Entrar</button>
@@ -263,13 +213,6 @@
         <button type="submit" class="boton boton-primario boton-bloque" id="nueva-boton"><span>Guardar contraseña</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
       </form>
 
-      <ul class="sellos" aria-label="Medidas de seguridad">
-        <li><svg><use href="#i-candado"/></svg> TLS 1.3</li>
-        <li><svg><use href="#i-escudo"/></svg> RLS</li>
-        <li><svg><use href="#i-movil"/></svg> 2FA</li>
-        <li><svg><use href="#i-reloj"/></svg> bcrypt</li>
-      </ul>
-
       <!-- Acceso concedido -->
       <div class="exito" id="exito" hidden>
         <svg class="check" viewBox="0 0 52 52" aria-hidden="true">
@@ -282,10 +225,6 @@
       </div>
     </section>
   </main>
-  <footer class="pie-login">
-    <span>© 2026 SISTEMON · Uso exclusivo del área de Sistemas</span>
-    <span><span class="pulso"></span> Todos los sistemas operativos</span>
-  </footer>
   <script type="module" src="js/login.js"></script>
 </body>
 </html>
