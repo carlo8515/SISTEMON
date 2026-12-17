@@ -57,7 +57,7 @@ function pantallaConfirmar(email, titulo, texto) {
 
 // ---------- Navegación ----------
 id("tab-entrar").addEventListener("click", () => mostrarVista("entrar"));
-id("tab-registro").addEventListener("click", () => mostrarVista("registro"));
+// Registro público cerrado: las cuentas las crea el administrador en Supabase.
 $$("[data-ir]").forEach((b) =>
   b.addEventListener("click", async () => {
     if (b.dataset.ir === "entrar" && !id("vista-2fa").hidden) await auth.cancelar2fa();

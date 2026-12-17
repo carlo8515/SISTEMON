@@ -1065,3 +1065,6 @@ kbd { font: 600 0.7rem system-ui; padding: 0.15rem 0.45rem; border-radius: 6px; 
 }
 .login-corp .exito { background: rgba(248, 250, 252, 0.97); color: var(--texto); } .login-corp .exito p { color: var(--suave); }
 @media (max-width: 900px) { .corp-lado { padding: 1rem 1.25rem; justify-content: center; min-height: 0; } .login-corp .auth-tarjeta { margin-top: 1.5rem; } }
+/* Registro cerrado: solo el administrador da de alta cuentas */
+.login-corp #pestanas, .login-corp #vista-registro { display: none !important; }
+.sin-cuenta { margin: 1.4rem 0 0; padding-top: 1.2rem; border-top: 1px solid var(--borde); text-align: center; font-size: 0.88rem; color: var(--suave); }
