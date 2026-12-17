@@ -8,7 +8,7 @@
   <title>Iniciar sesión · SISTEMON, tu sistema de ayuda</title>
   <link rel="stylesheet" href="css/auth.css">
 </head>
-<body class="pagina-login">
+<body class="pagina-login futurista login-pro">
   <!-- Iconos -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-correo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
@@ -24,7 +24,21 @@
     <symbol id="i-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   </svg>
 
+  <div class="holo-rejilla" aria-hidden="true"></div>
+  <div class="holo-scan" aria-hidden="true"></div>
+  <div class="holo-cursor" id="holo-cursor" aria-hidden="true"></div>
   <canvas class="fondo-particulas" id="particulas" aria-hidden="true"></canvas>
+
+  <!-- Barra de estado superior -->
+  <header class="barra-estado" aria-label="Estado del sistema">
+    <span class="be-marca"><span class="pulso"></span> SISTEMON · PORTAL SEGURO</span>
+    <span class="be-items">
+      <span>NUBE <strong id="be-latencia">— ms</strong></span>
+      <span>CIFRADO <strong>TLS 1.3</strong></span>
+      <span>REGIÓN <strong>AMERICAS</strong></span>
+      <span class="be-hora" id="be-hora">--:--:--</span>
+    </span>
+  </header>
 
   <main class="auth-contenedor">
     <section class="auth-marca">
@@ -54,6 +68,12 @@
     </section>
 
     <section class="tarjeta auth-tarjeta" id="tarjeta">
+      <span class="esquinas" aria-hidden="true"></span>
+      <span class="escaner" aria-hidden="true"></span>
+      <div class="tarjeta-hud">
+        <span><svg><use href="#i-candado"/></svg> ACCESO SEGURO</span>
+        <span class="chip-cifrado">ID · <span id="id-sesion">------</span></span>
+      </div>
       <div class="pestanas" role="tablist" id="pestanas" data-activa="entrar">
         <span class="indicador" aria-hidden="true"></span>
         <button type="button" role="tab" id="tab-entrar" aria-selected="true" aria-controls="vista-entrar">Entrar</button>
@@ -217,6 +237,13 @@
         <button type="submit" class="boton boton-primario boton-bloque" id="nueva-boton"><span>Guardar contraseña</span><svg class="flecha"><use href="#i-flecha"/></svg></button>
       </form>
 
+      <ul class="sellos" aria-label="Medidas de seguridad">
+        <li><svg><use href="#i-candado"/></svg> TLS 1.3</li>
+        <li><svg><use href="#i-escudo"/></svg> RLS</li>
+        <li><svg><use href="#i-movil"/></svg> 2FA</li>
+        <li><svg><use href="#i-reloj"/></svg> bcrypt</li>
+      </ul>
+
       <!-- Acceso concedido -->
       <div class="exito" id="exito" hidden>
         <svg class="check" viewBox="0 0 52 52" aria-hidden="true">
@@ -229,6 +256,10 @@
       </div>
     </section>
   </main>
+  <footer class="pie-login">
+    <span>© 2026 SISTEMON · Tu sistema de ayuda</span>
+    <span><span class="pulso"></span> Todos los sistemas operativos</span>
+  </footer>
   <script type="module" src="js/login.js"></script>
 </body>
 </html>

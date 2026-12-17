@@ -2,6 +2,7 @@ import * as auth from "./auth.js";
 import { $$, mostrarAviso, ocultarAviso, conCarga, conectarOjos, conectarMayus, conectarMedidor, conectarOtp } from "./ui.js";
 import { particulas, focoDeLuz, inclinar, ondas, maquinaDeEscribir, contar, movimientoReducido } from "./efectos.js";
 import { PASO_TOTP_MS } from "./cripto.js";
+import { SUPABASE_URL, SUPABASE_CLAVE } from "./config.js";
 
 const id = (x) => document.getElementById(x);
 const aviso = id("aviso");
@@ -10,6 +11,29 @@ let correoPendiente = "";
 
 // ---------- Efectos ----------
 particulas(id("particulas"));
+
+// ---------- Estado del sistema en vivo ----------
+id("id-sesion").textContent = Array.from(crypto.getRandomValues(new Uint8Array(3)), (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+const relojEstado = () => { id("be-hora").textContent = new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); };
+relojEstado();
+setInterval(relojEstado, 1000);
+async function medirNube() {
+  const t0 = performance.now();
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/health`, { headers: { apikey: SUPABASE_CLAVE }, cache: "no-store" });
+    const ms = Math.round(performance.now() - t0);
+    id("be-latencia").textContent = r.ok ? `${ms} ms` : "ERROR";
+    id("be-latencia").style.color = !r.ok ? "#fca5a5" : ms < 250 ? "#6ee7b7" : "#fcd34d";
+  } catch {
+    id("be-latencia").textContent = "SIN CONEXIÓN";
+    id("be-latencia").style.color = "#fca5a5";
+  }
+}
+medirNube();
+setInterval(() => { if (!document.hidden) medirNube(); }, 15000);
+if (!matchMedia("(pointer: coarse)").matches) {
+  addEventListener("pointermove", (e) => { id("holo-cursor").style.left = `${e.clientX}px`; id("holo-cursor").style.top = `${e.clientY}px`; }, { passive: true });
+}
 focoDeLuz([id("tarjeta")]);
 inclinar(id("tarjeta"), 3);
 ondas();
