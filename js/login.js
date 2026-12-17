@@ -29,7 +29,7 @@ async function medirNube() {
     id("be-latencia").style.color = "#fca5a5";
   }
 }
-medirNube();
+medirNube().then(medirNube); // la primera medición incluye abrir la conexión
 setInterval(() => { if (!document.hidden) medirNube(); }, 15000);
 if (!matchMedia("(pointer: coarse)").matches) {
   addEventListener("pointermove", (e) => { id("holo-cursor").style.left = `${e.clientX}px`; id("holo-cursor").style.top = `${e.clientY}px`; }, { passive: true });
@@ -37,7 +37,7 @@ if (!matchMedia("(pointer: coarse)").matches) {
 focoDeLuz([id("tarjeta")]);
 inclinar(id("tarjeta"), 3);
 ondas();
-maquinaDeEscribir(id("escribiendo"), ["para hacerlo todo fácil.", "para enviar correos.", "para organizar tus tareas.", "para ahorrarte tiempo.", "siempre a tu lado."]);
+maquinaDeEscribir(id("escribiendo"), ["sin complicaciones.", "para tus correos.", "para tus tareas.", "que ahorra tiempo.", "siempre contigo."]);
 setTimeout(() => $$("[data-contar]").forEach((el) => contar(el, Number(el.dataset.contar), 1600)), 700);
 setInterval(() => {
   const resta = PASO_TOTP_MS - (Date.now() % PASO_TOTP_MS);
