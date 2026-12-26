@@ -1,7 +1,7 @@
 // Panel de control: solo se ve con la sesión iniciada. Datos reales desde Supabase.
 import * as auth from "./auth.js";
 import { formatearTiempo, formatearFecha, vigilarSesion } from "./ui.js";
-import { particulas, focoDeLuz, ondas, contar, inclinar, movimientoReducido } from "./efectos.js";
+import { focoDeLuz, ondas, contar, movimientoReducido } from "./efectos.js";
 
 const id = (x) => document.getElementById(x);
 const irAlLogin = (motivo) => location.replace(`login.html${motivo ? `?motivo=${motivo}` : ""}`);
@@ -19,9 +19,7 @@ const inicioDia = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return
 
 if (!(await auth.sesionActual())) irAlLogin();
 else {
-  const fin = secuenciaDeArranque();
   await iniciar();
-  fin();
 }
 
 async function iniciar() {
@@ -32,11 +30,8 @@ async function iniciar() {
   const enviados = (correos.data || []).map((c) => ({ ...c, fecha: Date.parse(c.fecha) }));
 
   document.body.classList.remove("verificando");
-  particulas(id("particulas"), { maximo: 60 });
   focoDeLuz(document.querySelectorAll(".tarjeta"));
   ondas();
-  document.querySelectorAll(".kpi, .hud .tarjeta").forEach((t) => inclinar(t, 5));
-  luzDelCursor();
 
   pintarCabecera(d);
   pintarKpis(d, enviados);
@@ -333,56 +328,13 @@ function conectarMenuMovil() {
   velo.addEventListener("click", () => cambiar(false));
 }
 
-// ---------- Secuencia de arranque (una vez por sesión del navegador) ----------
-function secuenciaDeArranque() {
-  const caja = id("arranque");
-  if (movimientoReducido || sessionStorage.getItem("sistemon.arranque")) return () => {};
-  sessionStorage.setItem("sistemon.arranque", "1");
-  caja.hidden = false;
-  const LINEAS = [
-    "Iniciando núcleo de SISTEMON",
-    "Estableciendo canal cifrado TLS",
-    "Verificando identidad del usuario",
-    "Conectando con la base de datos en la nube",
-    "Sincronizando correos y contactos",
-    "Calibrando panel holográfico",
-  ];
-  let i = 0, listo = false, terminado = false;
-  const cerrar = () => {
-    if (terminado) return;
-    terminado = true;
-    id("arranque-progreso").style.width = "100%";
-    setTimeout(() => caja.classList.add("fuera"), 250);
-    setTimeout(() => { caja.hidden = true; }, 900);
-  };
-  const tic = setInterval(() => {
-    if (i < LINEAS.length) {
-      const li = document.createElement("li");
-      li.innerHTML = `&gt; ${LINEAS[i]}… <b>OK</b>`;
-      id("arranque-lineas").append(li);
-      i++;
-      id("arranque-progreso").style.width = `${(i / LINEAS.length) * 92}%`;
-    } else if (listo) { clearInterval(tic); cerrar(); }
-  }, 260);
-  addEventListener("keydown", () => { clearInterval(tic); cerrar(); }, { once: true });
-  caja.addEventListener("click", () => { clearInterval(tic); cerrar(); });
-  return () => { listo = true; };
-}
-
-// ---------- Luz que sigue al cursor ----------
-function luzDelCursor() {
-  const luz = id("holo-cursor");
-  if (matchMedia("(pointer: coarse)").matches) { luz.hidden = true; return; }
-  addEventListener("pointermove", (e) => { luz.style.left = `${e.clientX}px`; luz.style.top = `${e.clientY}px`; }, { passive: true });
-}
-
 // ---------- Núcleo ----------
 function pintarNucleo(d) {
   const p = puntaje(d);
   setTimeout(() => { id("nucleo-arco").style.strokeDashoffset = String(653 * (1 - p / 100)); }, 200);
   contar(id("nucleo-valor"), p, 1600);
   id("tel-2fa").textContent = d.tiene2fa ? "ACTIVA" : "INACTIVA";
-  id("tel-2fa").style.color = d.tiene2fa ? "#6ee7b7" : "#fcd34d";
+  id("tel-2fa").style.color = d.tiene2fa ? "#059669" : "#b45309";
 }
 
 // ---------- Consola del sistema en vivo ----------
@@ -437,7 +389,7 @@ function arrancarConsola(d, enviados) {
     const { error } = await auth.sb.from("perfiles").select("id").limit(1);
     const ms = Math.round(performance.now() - t0);
     id("tel-latencia").textContent = error ? "sin conexión" : `${ms} ms`;
-    id("tel-latencia").style.color = error ? "#fca5a5" : ms < 250 ? "#6ee7b7" : "#fcd34d";
+    id("tel-latencia").style.color = error ? "#dc2626" : ms < 250 ? "#059669" : "#b45309";
     return error ? null : ms;
   };
   medir().then((ms) => escribir(ms == null ? "aviso" : "info", ms == null ? "No hay conexión con la nube" : `Enlace con la nube estable · ${ms} ms`));
